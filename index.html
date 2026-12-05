@@ -6,6 +6,31 @@
     <meta name="theme-color" content="#0A0A0D">
     <title>المشغل الفضي الفاخر — Media Session + إيماءات + قائمة متكاملة</title>
     <link rel="stylesheet" href="style.css">
+    
+    <!-- مكتبة Lucide للأيقونات الاحترافية -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    
+    <style>
+        /* تنسيق أيقونات Lucide - للتوافق مع تصميمك الحالي */
+        [data-lucide] {
+            width: 1em;
+            height: 1em;
+            vertical-align: middle;
+            stroke-width: 2;
+        }
+        .quick-action-chip [data-lucide] { width: 1.1em; height: 1.1em; }
+        .dropdown-item [data-lucide] { width: 1.1em; height: 1.1em; margin-left: 6px; }
+        .control-btn [data-lucide] { width: 1.25em; height: 1.25em; }
+        .play-pause [data-lucide] { width: 1.4em; height: 1.4em; }
+        .file-label [data-lucide],
+        .image-label [data-lucide] { width: 1.1em; height: 1.1em; }
+        .fab-btn [data-lucide] { width: 1.15em; height: 1.15em; }
+        .playlist-action-btn [data-lucide] { width: 0.95em; height: 0.95em; vertical-align: -0.15em; }
+        .shortcut-item [data-lucide],
+        .info-item [data-lucide],
+        .info-section-title [data-lucide] { width: 1em; height: 1em; vertical-align: -0.15em; }
+        h3 [data-lucide], h4 [data-lucide], h5 [data-lucide] { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
+    </style>
 </head>
 <body>
     <!-- ==================== الخلفيات ==================== -->
@@ -18,7 +43,7 @@
 
     <!-- ==================== طبقات مساعدة ==================== -->
     <div class="drop-overlay" id="dropOverlay">
-        <div class="drop-message">🎵 أسقط الملفات هنا</div>
+        <div class="drop-message"><i data-lucide="music"></i> أسقط الملفات هنا</div>
     </div>
     <div class="loading-overlay" id="loadingOverlay">
         <div class="loading-spinner"></div>
@@ -26,44 +51,44 @@
 
     <!-- ==================== الشريط العلوي ==================== -->
     <div class="top-bar">
-        <button class="burger-menu-btn" id="burgerMenuBtn" title="القائمة">☰</button>
+        <button class="burger-menu-btn" id="burgerMenuBtn" title="القائمة"><i data-lucide="menu"></i></button>
         <div class="quick-actions-row" id="quickActionsRow">
-            <button class="quick-action-chip" id="cameraToggleChip" title="دوران الكاميرا">🎥</button>
-            <button class="quick-action-chip" id="palaceToggleChip" title="معالج القصر">🏰</button>
-            <button class="quick-action-chip" id="stereoWidenerChip" title="توسيع الستيريو">🌐</button>
-            <button class="quick-action-chip" id="balanceChip" title="توازن السماعات">⚖️</button>
-            <button class="quick-action-chip" id="haasChip" title="ستيريو قسري (Haas Effect)">🎭</button>
-            <button class="quick-action-chip" id="boostChip" title="تضخيم">⚡</button>
-            <button class="quick-action-chip" id="powerSaveChip" title="توفير الطاقة">🔋</button>
-            <button class="quick-action-chip" id="advancedToggleChip" title="لوحة التحكم">🎛️</button>
-            <button class="quick-action-chip" id="infoChip" title="معلومات">ℹ️</button>
+            <button class="quick-action-chip" id="cameraToggleChip" title="دوران الكاميرا"><i data-lucide="video"></i></button>
+            <button class="quick-action-chip" id="palaceToggleChip" title="معالج القصر"><i data-lucide="landmark"></i></button>
+            <button class="quick-action-chip" id="stereoWidenerChip" title="توسيع الستيريو"><i data-lucide="globe"></i></button>
+            <button class="quick-action-chip" id="balanceChip" title="توازن السماعات"><i data-lucide="scale"></i></button>
+            <button class="quick-action-chip" id="haasChip" title="ستيريو قسري (Haas Effect)"><i data-lucide="drama"></i></button>
+            <button class="quick-action-chip" id="boostChip" title="تضخيم"><i data-lucide="zap"></i></button>
+            <button class="quick-action-chip" id="powerSaveChip" title="توفير الطاقة"><i data-lucide="battery"></i></button>
+            <button class="quick-action-chip" id="advancedToggleChip" title="لوحة التحكم"><i data-lucide="sliders"></i></button>
+            <button class="quick-action-chip" id="infoChip" title="معلومات"><i data-lucide="info"></i></button>
         </div>
     </div>
 
     <!-- ==================== القائمة المنسدلة ==================== -->
     <div class="burger-dropdown" id="burgerDropdown">
-        <div class="dropdown-item" data-action="widener">🌐 توسيع الستيريو</div>
-        <div class="dropdown-item" data-action="balance">⚖️ توازن السماعات</div>
-        <div class="dropdown-item" data-action="haas">🎭 ستيريو قسري (Haas)</div>
-        <div class="dropdown-item" data-action="camera">🎥 دوران الكاميرا</div>
-        <div class="dropdown-item" data-action="palace">🏰 معالج القصر</div>
-        <div class="dropdown-item" data-action="boost">⚡ تضخيم</div>
-        <div class="dropdown-item" data-action="powersave">🔋 توفير الطاقة</div>
-        <div class="dropdown-item" data-action="advanced">🎛️ لوحة التحكم</div>
-        <div class="dropdown-item" data-action="info">ℹ️ شرح الوظائف</div>
-        <div class="dropdown-item" data-action="shortcuts">⌨️ اختصارات</div>
+        <div class="dropdown-item" data-action="widener"><i data-lucide="globe"></i> توسيع الستيريو</div>
+        <div class="dropdown-item" data-action="balance"><i data-lucide="scale"></i> توازن السماعات</div>
+        <div class="dropdown-item" data-action="haas"><i data-lucide="drama"></i> ستيريو قسري (Haas)</div>
+        <div class="dropdown-item" data-action="camera"><i data-lucide="video"></i> دوران الكاميرا</div>
+        <div class="dropdown-item" data-action="palace"><i data-lucide="landmark"></i> معالج القصر</div>
+        <div class="dropdown-item" data-action="boost"><i data-lucide="zap"></i> تضخيم</div>
+        <div class="dropdown-item" data-action="powersave"><i data-lucide="battery"></i> توفير الطاقة</div>
+        <div class="dropdown-item" data-action="advanced"><i data-lucide="sliders"></i> لوحة التحكم</div>
+        <div class="dropdown-item" data-action="info"><i data-lucide="info"></i> شرح الوظائف</div>
+        <div class="dropdown-item" data-action="shortcuts"><i data-lucide="keyboard"></i> اختصارات</div>
     </div>
 
     <!-- ==================== الأيقونات العائمة السفلية ==================== -->
     <div class="floating-actions">
-        <button class="fab-btn" id="shortcutsFab" title="اختصارات لوحة المفاتيح">⌨️</button>
-        <button class="fab-btn" id="fullscreenFab" title="ملء الشاشة">⛶</button>
+        <button class="fab-btn" id="shortcutsFab" title="اختصارات لوحة المفاتيح"><i data-lucide="keyboard"></i></button>
+        <button class="fab-btn" id="fullscreenFab" title="ملء الشاشة"><i data-lucide="maximize"></i></button>
     </div>
 
     <!-- ==================== مودال الاختصارات ==================== -->
     <div class="modal-overlay" id="shortcutsModal">
         <div class="modal-content">
-            <h3>⌨️ اختصارات لوحة المفاتيح</h3>
+            <h3><i data-lucide="keyboard"></i> اختصارات لوحة المفاتيح</h3>
             <div class="shortcut-item"><span>تشغيل/إيقاف</span><span class="shortcut-key">مسافة</span></div>
             <div class="shortcut-item"><span>التالي / السابق</span><span class="shortcut-key">→ / ←</span></div>
             <div class="shortcut-item"><span>رفع/خفض الصوت</span><span class="shortcut-key">↑ / ↓</span></div>
@@ -77,8 +102,8 @@
             <div class="shortcut-item"><span>ستيريو قسري (Haas)</span><span class="shortcut-key">D</span></div>
             <div class="shortcut-item"><span>مستوى الحماية (Limiter)</span><span class="shortcut-key">E</span></div>
             <div class="shortcut-item"><span>إظهار/إخفاء اللوحة</span><span class="shortcut-key">H</span></div>
-            <div class="shortcut-item"><span>👆 إيماءة: السحب لليسار</span><span class="shortcut-key">الأغنية التالية</span></div>
-            <div class="shortcut-item"><span>👆 إيماءة: السحب لليمين</span><span class="shortcut-key">الأغنية السابقة</span></div>
+            <div class="shortcut-item"><span><i data-lucide="hand-pointer"></i> إيماءة: السحب لليسار</span><span class="shortcut-key">الأغنية التالية</span></div>
+            <div class="shortcut-item"><span><i data-lucide="hand-pointer"></i> إيماءة: السحب لليمين</span><span class="shortcut-key">الأغنية السابقة</span></div>
             <button id="closeShortcutsModal" style="margin-top:15px;background:#2A2A38;border:none;padding:8px 20px;border-radius:30px;color:white;cursor:pointer;width:100%;">إغلاق</button>
         </div>
     </div>
@@ -86,36 +111,36 @@
     <!-- ==================== مودال المعلومات ==================== -->
     <div class="modal-overlay" id="infoModal">
         <div class="modal-content">
-            <h2 style="color:#E8E8F2;text-align:center;margin-bottom:15px;">📖 شرح الوظائف المتقدمة</h2>
+            <h2 style="color:#E8E8F2;text-align:center;margin-bottom:15px;"><i data-lucide="book-open"></i> شرح الوظائف المتقدمة</h2>
 
-            <div class="info-section-title">⚡ تضخيم (Boost)</div>
+            <div class="info-section-title"><i data-lucide="zap"></i> تضخيم (Boost)</div>
             <div class="info-item"><span>يضاعف مستوى الصوت الإجمالي حتى 1.8x.</span><span class="info-badge">مفتاح B</span></div>
 
-            <div class="info-section-title">🔋 توفير الطاقة</div>
+            <div class="info-section-title"><i data-lucide="battery"></i> توفير الطاقة</div>
             <div class="info-item"><span>يعطل المؤثرات البصرية لتقليل استهلاك CPU/GPU.</span><span class="info-badge">مفتاح P</span></div>
 
-            <div class="info-section-title">🏰 معالج القصر</div>
+            <div class="info-section-title"><i data-lucide="landmark"></i> معالج القصر</div>
             <div class="info-item"><span>يُضيف تأثير صدى (Reverb) عميق يحاكي القاعات الكبيرة.</span><span class="info-badge">مفتاح T</span></div>
 
-            <div class="info-section-title">🌐 توسيع الستيريو</div>
+            <div class="info-section-title"><i data-lucide="globe"></i> توسيع الستيريو</div>
             <div class="info-item"><span>0% = مونو | 100% = طبيعي | 200% = مسرح صوتي واسع.</span><span class="info-badge">مفتاح W</span></div>
 
-            <div class="info-section-title">⚖️ توازن السماعات</div>
+            <div class="info-section-title"><i data-lucide="scale"></i> توازن السماعات</div>
             <div class="info-item"><span>تحكم فردي لكل قناة (L/R) + توازن عام + تبديل — مثالي للأجهزة متعددة السماعات.</span><span class="info-badge">مفتاح L</span></div>
 
-            <div class="info-section-title">🎭 ستيريو قسري (Haas Effect)</div>
+            <div class="info-section-title"><i data-lucide="drama"></i> ستيريو قسري (Haas Effect)</div>
             <div class="info-item"><span>تأخير مستقل لكل قناة (0-30ms) + جاف/مؤجل + عكس طور + فلتر LPF — يجبر الدماغ على إدراك اتساع ستيريو حتى مع سماعات رخيصة أو بيضاوية غير متطابقة.</span><span class="info-badge">مفتاح D</span></div>
 
-            <div class="info-section-title">🎚️ مستوى الحماية (Limiter)</div>
-            <div class="info-item"><span>3 أوضاع: آمن 🛡️ (حماية كاملة) | متوسط ⚖️ (توازن) | خام 💥 (أقصى تضخيم بدون حماية).</span><span class="info-badge">مفتاح E</span></div>
+            <div class="info-section-title"><i data-lucide="sliders-horizontal"></i> مستوى الحماية (Limiter)</div>
+            <div class="info-item"><span>3 أوضاع: آمن <i data-lucide="shield"></i> (حماية كاملة) | متوسط <i data-lucide="scale"></i> (توازن) | خام <i data-lucide="zap"></i> (أقصى تضخيم بدون حماية).</span><span class="info-badge">مفتاح E</span></div>
 
-            <div class="info-section-title">👆 إيماءات اللمس</div>
+            <div class="info-section-title"><i data-lucide="hand-pointer"></i> إيماءات اللمس</div>
             <div class="info-item"><span>اسحب لليسار على المشغل = الأغنية التالية | اسحب لليمين = الأغنية السابقة.</span><span class="info-badge">سحب</span></div>
 
-            <div class="info-section-title">📋 قائمة التشغيل</div>
+            <div class="info-section-title"><i data-lucide="list-music"></i> قائمة التشغيل</div>
             <div class="info-item"><span>يمكنك حذف أغنية منفردة (×)، إعادة ترتيبها بالسحب، مسح الكل، تصدير/استيراد القائمة.</span><span class="info-badge">محسّنة</span></div>
 
-            <div class="info-section-title">📱 Media Session</div>
+            <div class="info-section-title"><i data-lucide="smartphone"></i> Media Session</div>
             <div class="info-item"><span>يظهر عنوان الأغنية والفنان والغلاف وأزرار التحكم في شاشة القفل والإشعارات.</span><span class="info-badge">حديث</span></div>
 
             <button id="closeInfoModal" style="margin-top:20px;background:#2A2A38;border:none;padding:10px 20px;border-radius:40px;color:white;cursor:pointer;width:100%;">إغلاق</button>
@@ -142,12 +167,12 @@
                         alt="غلاف الألبوم"
                         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%232A2A38'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' fill='%23E8E8F2'%3Eغلاف%3C/text%3E%3C/svg%3E">
                 </div>
-                <label for="imageInput" class="image-label">🖼️ اختر صورة غلاف</label>
+                <label for="imageInput" class="image-label"><i data-lucide="image"></i> اختر صورة غلاف</label>
                 <input type="file" id="imageInput" class="image-input" accept="image/*">
 
                 <!-- معلومات الأغنية -->
                 <div class="song-info">
-                    <h2 class="song-title" id="songTitle">🎵 أضف موسيقى</h2>
+                    <h2 class="song-title" id="songTitle"><i data-lucide="music"></i> أضف موسيقى</h2>
                     <p class="song-artist" id="songArtist">فنان فضي</p>
                 </div>
 
@@ -170,16 +195,16 @@
 
                 <!-- أزرار التحكم -->
                 <div class="controls">
-                    <button class="control-btn repeat-btn" id="repeatBtn" title="تكرار">🔁</button>
-                    <button class="control-btn prev-btn" id="prevBtn" title="السابق">⏮️</button>
-                    <button class="control-btn play-pause" id="playPauseBtn" title="تشغيل">▶️</button>
-                    <button class="control-btn next-btn" id="nextBtn" title="التالي">⏭️</button>
-                    <button class="control-btn shuffle-btn" id="shuffleBtn" title="عشوائي">🔀</button>
+                    <button class="control-btn repeat-btn" id="repeatBtn" title="تكرار"><i data-lucide="repeat"></i></button>
+                    <button class="control-btn prev-btn" id="prevBtn" title="السابق"><i data-lucide="skip-back"></i></button>
+                    <button class="control-btn play-pause" id="playPauseBtn" title="تشغيل"><i data-lucide="play"></i></button>
+                    <button class="control-btn next-btn" id="nextBtn" title="التالي"><i data-lucide="skip-forward"></i></button>
+                    <button class="control-btn shuffle-btn" id="shuffleBtn" title="عشوائي"><i data-lucide="shuffle"></i></button>
                 </div>
 
                 <!-- شريط الصوت -->
                 <div class="volume-control">
-                    <i>🔊</i>
+                    <i data-lucide="volume-2"></i>
                     <div class="volume-slider" id="volumeSlider">
                         <div class="volume-slider-inner">
                             <div class="volume-progress" id="volumeProgress"></div>
@@ -188,33 +213,33 @@
                 </div>
 
                 <!-- رفع الملفات -->
-                <label for="fileInput" class="file-label">📁 اختر ملفات الموسيقى</label>
+                <label for="fileInput" class="file-label"><i data-lucide="folder-open"></i> اختر ملفات الموسيقى</label>
                 <input type="file" id="fileInput" class="file-input"
                        accept="audio/*,.mp3,.wav,.ogg,.aac,.flac,.m4a" multiple>
 
                 <!-- قائمة التشغيل -->
                 <div class="playlist-section">
                     <div class="playlist-header">
-                        <span>📋 قائمة التشغيل (<span id="playlistCount">0</span>)</span>
+                        <span><i data-lucide="list-music"></i> قائمة التشغيل (<span id="playlistCount">0</span>)</span>
                         <div class="playlist-actions">
-                            <button class="playlist-action-btn" id="exportPlaylistBtn">💾 تصدير</button>
-                            <button class="playlist-action-btn" id="importPlaylistBtn">📥 استيراد</button>
+                            <button class="playlist-action-btn" id="exportPlaylistBtn"><i data-lucide="save"></i> تصدير</button>
+                            <button class="playlist-action-btn" id="importPlaylistBtn"><i data-lucide="download"></i> استيراد</button>
                             <input type="file" id="importPlaylistInput" class="file-input" accept=".json">
-                            <button class="playlist-action-btn danger" id="clearPlaylistBtn">🗑 مسح الكل</button>
+                            <button class="playlist-action-btn danger" id="clearPlaylistBtn"><i data-lucide="trash-2"></i> مسح الكل</button>
                         </div>
                     </div>
                     <div class="playlist" id="playlist">
-                        <div class="playlist-empty">🎵 لا توجد أغانٍ - أضف ملفات موسيقية</div>
+                        <div class="playlist-empty"><i data-lucide="music"></i> لا توجد أغانٍ - أضف ملفات موسيقية</div>
                     </div>
                 </div>
 
                 <!-- قسم SRT / LRC -->
                 <div class="srt-section">
-                    <label for="srtInput" class="file-label" style="margin:0 0 6px 0;">✨ رفع SRT أو LRC (كلمات متزامنة)</label>
+                    <label for="srtInput" class="file-label" style="margin:0 0 6px 0;"><i data-lucide="sparkles"></i> رفع SRT أو LRC (كلمات متزامنة)</label>
                     <input type="file" id="srtInput" class="file-input" accept=".srt,.lrc,.txt">
 
                     <div class="lyrics-stage" id="lyricsStage">
-                        <div id="lyricsWord" class="dynamic-word">🎤 ارفع SRT/LRC</div>
+                        <div id="lyricsWord" class="dynamic-word"><i data-lucide="mic"></i> ارفع SRT/LRC</div>
                         <div id="stageContainer" class="stage-container">
                             <div id="prevWord" class="stage-word prev"></div>
                             <div id="currentWord" class="stage-word current"></div>
@@ -223,14 +248,14 @@
                     </div>
 
                     <div class="srt-actions">
-                        <button id="clearSrtBtn" class="srt-clear-btn">🗑 مسح الترجمة</button>
-                        <button id="toggleModeBtn" class="toggle-mode-btn">🔁 وضع: كلمة</button>
+                        <button id="clearSrtBtn" class="srt-clear-btn"><i data-lucide="trash-2"></i> مسح الترجمة</button>
+                        <button id="toggleModeBtn" class="toggle-mode-btn"><i data-lucide="repeat"></i> وضع: كلمة</button>
                     </div>
-                    <div class="srt-status" id="srtStatusMsg">⚡ يدعم SRT و LRC | الوضع: كلمة</div>
+                    <div class="srt-status" id="srtStatusMsg"><i data-lucide="zap"></i> يدعم SRT و LRC | الوضع: كلمة</div>
                 </div>
 
                 <div class="developer-note">
-                    💡 Media Session نشط | 👆 اسحب لليسار/اليمين لتغيير الأغنية | 🖱️ اسحب الملفات وأفلتها
+                    <i data-lucide="lightbulb"></i> Media Session نشط | <i data-lucide="hand-pointer"></i> اسحب لليسار/اليمين لتغيير الأغنية | <i data-lucide="mouse-pointer"></i> اسحب الملفات وأفلتها
                 </div>
             </div>
         </div>
@@ -238,12 +263,12 @@
         <!-- ========== اللوحة المتقدمة ========== -->
         <div class="advanced-section" id="advancedSection">
             <div class="advanced-controls">
-                <h3>🎛️ التحكم الصوتي المتقدم</h3>
+                <h3><i data-lucide="sliders"></i> التحكم الصوتي المتقدم</h3>
 
                 <!-- معالج القصر -->
                 <div class="palace-effect-controls" id="palaceEffectControls" style="display:none;">
-                    <h4>🏰 معالج القصر الصوتي</h4>
-                    <div style="font-size:11px;color:#B0B0C0;">✨ القصر يضاعف تأثير الصدى العام</div>
+                    <h4><i data-lucide="landmark"></i> معالج القصر الصوتي</h4>
+                    <div style="font-size:11px;color:#B0B0C0;"><i data-lucide="sparkles"></i> القصر يضاعف تأثير الصدى العام</div>
                     <div>
                         <label>شدة القصر <span id="palaceSizeValue">50%</span></label>
                         <input type="range" class="palace-slider" id="palaceSize" min="0" max="100" value="50">
@@ -257,25 +282,25 @@
 
                 <!-- توسيع الستيريو -->
                 <div class="stereo-widener-controls" id="stereoWidenerControls" style="display:none;">
-                    <h4>🌐 توسيع الستيريو (Stereo Widener)</h4>
+                    <h4><i data-lucide="globe"></i> توسيع الستيريو (Stereo Widener)</h4>
                     <div style="font-size:11px;color:#B0B0C0;margin-bottom:10px;">
-                        ✨ 0% = مونو | 100% = طبيعي | 200% = واسع جدًا
+                        <i data-lucide="sparkles"></i> 0% = مونو | 100% = طبيعي | 200% = واسع جدًا
                     </div>
                     <div>
                         <label>عرض الستيريو <span id="widenerValueDisplay">100%</span></label>
                         <input type="range" class="palace-slider" id="widenerWidth" min="0" max="200" value="100">
                     </div>
                     <div style="margin-top:10px;">
-                        <button class="palace-btn" id="resetWidener">↺ إعادة تعيين (100%)</button>
+                        <button class="palace-btn" id="resetWidener"><i data-lucide="rotate-ccw"></i> إعادة تعيين (100%)</button>
                     </div>
                     <div id="widenerStatus" style="font-size:11px;color:#C0C0E0;margin-top:8px;"></div>
                 </div>
 
                 <!-- توازن السماعات -->
                 <div class="balance-controls" id="balanceControls" style="display:none;">
-                    <h4>⚖️ توازن السماعات (Channel Balance)</h4>
+                    <h4><i data-lucide="scale"></i> توازن السماعات (Channel Balance)</h4>
                     <div style="font-size:11px;color:#B0B0C0;margin-bottom:10px;">
-                        ✨ اضبط مستوى كل قناة على حدة + توازن عام + تبديل L/R — مثالي للأجهزة ذات سماعات متعددة
+                        <i data-lucide="sparkles"></i> اضبط مستوى كل قناة على حدة + توازن عام + تبديل L/R — مثالي للأجهزة ذات سماعات متعددة
                     </div>
 
                     <div style="display:flex;gap:12px;margin-bottom:12px;">
@@ -298,33 +323,33 @@
                     </div>
 
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-                        <button class="palace-btn" id="swapBalanceBtn">🔄 تبديل L/R</button>
-                        <button class="palace-btn" id="resetBalanceBtn">↺ إعادة تعيين</button>
-                        <button class="palace-btn" id="testLeftBtn">🔊 اختبار يسار</button>
-                        <button class="palace-btn" id="testRightBtn">🔊 اختبار يمين</button>
+                        <button class="palace-btn" id="swapBalanceBtn"><i data-lucide="refresh-cw"></i> تبديل L/R</button>
+                        <button class="palace-btn" id="resetBalanceBtn"><i data-lucide="rotate-ccw"></i> إعادة تعيين</button>
+                        <button class="palace-btn" id="testLeftBtn"><i data-lucide="volume-1"></i> اختبار يسار</button>
+                        <button class="palace-btn" id="testRightBtn"><i data-lucide="volume-2"></i> اختبار يمين</button>
                     </div>
                     <div id="balanceStatus" style="font-size:11px;color:#C0C0E0;margin-top:8px;"></div>
                 </div>
 
                 <!-- ========== ستيريو قسري (Haas Effect) — تحكم دقيق ========== -->
                 <div class="haas-controls" id="haasControls" style="display:none;">
-                    <h4>🎭 ستيريو قسري (Haas Effect)</h4>
+                    <h4><i data-lucide="drama"></i> ستيريو قسري (Haas Effect)</h4>
                     <div style="font-size:11px;color:#B0B0C0;margin-bottom:10px;">
-                        ✨ تحكم مستقل لكل قناة — تأخير + جاف/مؤجل + عكس طور + فلتر — مثالي للسماعات البيضاوية الرخيصة وغير المتطابقة
+                        <i data-lucide="sparkles"></i> تحكم مستقل لكل قناة — تأخير + جاف/مؤجل + عكس طور + فلتر — مثالي للسماعات البيضاوية الرخيصة وغير المتطابقة
                     </div>
 
                     <!-- Presets -->
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
-                        <button class="palace-btn haas-preset" data-preset="haasR" style="flex:1;font-size:11px;">🎭 يمين 18ms</button>
-                        <button class="palace-btn haas-preset" data-preset="haasL" style="flex:1;font-size:11px;">🎭 يسار 18ms</button>
-                        <button class="palace-btn haas-preset" data-preset="sym" style="flex:1;font-size:11px;">↔️ متماثل</button>
+                        <button class="palace-btn haas-preset" data-preset="haasR" style="flex:1;font-size:11px;"><i data-lucide="drama"></i> يمين 18ms</button>
+                        <button class="palace-btn haas-preset" data-preset="haasL" style="flex:1;font-size:11px;"><i data-lucide="drama"></i> يسار 18ms</button>
+                        <button class="palace-btn haas-preset" data-preset="sym" style="flex:1;font-size:11px;"><i data-lucide="move-horizontal"></i> متماثل</button>
                     </div>
 
                     <!-- Left Channel -->
                     <div style="background:rgba(232,232,242,0.05);padding:10px;border-radius:12px;margin-bottom:8px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                             <span style="font-weight:bold;color:#E8E8F2;font-size:12px;">◀ اليسار</span>
-                            <button class="palace-btn haas-inv-btn" id="haasInvL" style="padding:3px 10px;font-size:10px;">🔄 عكس الطور</button>
+                            <button class="palace-btn haas-inv-btn" id="haasInvL" style="padding:3px 10px;font-size:10px;"><i data-lucide="refresh-cw"></i> عكس الطور</button>
                         </div>
                         <label style="font-size:10px;color:#B0B0C8;">تأخير: <span id="haasDelayLDisplay">0.0 ms</span></label>
                         <input type="range" class="palace-slider" id="haasDelayL" min="0" max="30" value="0" step="0.1" style="margin-bottom:6px;">
@@ -344,7 +369,7 @@
                     <div style="background:rgba(232,232,242,0.05);padding:10px;border-radius:12px;margin-bottom:10px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                             <span style="font-weight:bold;color:#E8E8F2;font-size:12px;">اليمين ▶</span>
-                            <button class="palace-btn haas-inv-btn" id="haasInvR" style="padding:3px 10px;font-size:10px;">🔄 عكس الطور</button>
+                            <button class="palace-btn haas-inv-btn" id="haasInvR" style="padding:3px 10px;font-size:10px;"><i data-lucide="refresh-cw"></i> عكس الطور</button>
                         </div>
                         <label style="font-size:10px;color:#B0B0C8;">تأخير: <span id="haasDelayRDisplay">18.0 ms</span></label>
                         <input type="range" class="palace-slider" id="haasDelayR" min="0" max="30" value="18" step="0.1" style="margin-bottom:6px;">
@@ -362,7 +387,7 @@
 
                     <!-- LPF on delayed path -->
                     <div style="margin-bottom:10px;">
-                        <label style="font-size:11px;color:#D0D0E0;">🎚️ فلتر تمرير منخفض على المسار المؤجل: <span id="haasLPFDisplay">12000 Hz</span></label>
+                        <label style="font-size:11px;color:#D0D0E0;"><i data-lucide="sliders-horizontal"></i> فلتر تمرير منخفض على المسار المؤجل: <span id="haasLPFDisplay">12000 Hz</span></label>
                         <input type="range" class="palace-slider" id="haasLPF" min="500" max="20000" value="12000" step="100">
                         <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-top:2px;">
                             <span>500Hz (ناعم)</span><span>20kHz (بدون فلتر)</span>
@@ -386,8 +411,8 @@
                 <!-- المعادل الرسومي -->
                 <div class="eq-container graphic-eq">
                     <div class="eq-header">
-                        <h4>🎛️ المعادل الرسومي الفضي</h4>
-                        <button class="eq-reset-btn" id="resetEqBtn" title="إعادة التعيين">↺</button>
+                        <h4><i data-lucide="sliders"></i> المعادل الرسومي الفضي</h4>
+                        <button class="eq-reset-btn" id="resetEqBtn" title="إعادة التعيين"><i data-lucide="rotate-ccw"></i></button>
                     </div>
                     <div class="graphic-eq-wrapper">
                         <canvas id="graphicEqCanvas"></canvas>
@@ -405,7 +430,7 @@
 
                 <!-- طيف الترددات -->
                 <div class="analysis-panel">
-                    <h4 style="text-align:center;">📊 طيف فضّي</h4>
+                    <h4 style="text-align:center;"><i data-lucide="bar-chart-3"></i> طيف فضّي</h4>
                     <div class="spectrum-display">
                         <canvas id="spectrumCanvas"></canvas>
                     </div>
@@ -429,5 +454,12 @@
     </div>
 
     <script src="script.js"></script>
+    
+    <!-- تهيئة الأيقونات -->
+    <script>
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
 </body>
 </html>
