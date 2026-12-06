@@ -5,6 +5,36 @@
 
 (function () {
     'use strict';
+    // ============ إضافة نظام اللغات ============
+    window.setLanguage = function(lang) {
+        localStorage.setItem('silver_player_lang', lang);
+        
+        document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+        document.documentElement.lang = lang;
+
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) {
+                // الحفاظ على الأيقونات: نغير النص فقط
+                if (element.children.length > 0) {
+                    for (let i = element.childNodes.length - 1; i >= 0; i--) {
+                        if (element.childNodes[i].nodeType === Node.TEXT_NODE && element.childNodes[i].textContent.trim() !== '') {
+                            element.childNodes[i].textContent = ' ' + translations[lang][key];
+                            break;
+                        }
+                    }
+                } else {
+                    element.textContent = translations[lang][key];
+                }
+            }
+        });
+
+        const overlay = document.getElementById('langOverlay');
+        if (overlay) overlay.classList.add('hidden');
+        
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+    // =========================================
 
     if (typeof SilverAudioEngine === 'undefined') {
         console.error('SilverAudioEngine مش محمّل. تأكد من ترتيب الملفات في HTML.');
@@ -2170,7 +2200,7 @@
     }
 
     // ============ (28) التهيئة ============
-    function init() {
+        function init() {
         switchUIMode();
         enableSlow3D(false);
 
@@ -2203,7 +2233,16 @@
 
         // ربط onStateChange بالحفظ التلقائي
         engine.onStateChange(() => scheduleSave());
-    }
+
+        // 👇 تفعيل اللغة المحفوظة أو إظهار شاشة الاختيار (لازم تكون جوه init) 👇
+        const savedLang = localStorage.getItem('silver_player_lang');
+        if (savedLang && typeof translations !== 'undefined') {
+            window.setLanguage(savedLang);
+        } else {
+            const overlay = document.getElementById('langOverlay');
+            if (overlay) overlay.classList.remove('hidden');
+        }
+    } // 👈 القوس بتاع دالة init
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
