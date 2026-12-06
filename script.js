@@ -1,5 +1,5 @@
 /* ============================================================
-   Silver Player — UI Controller (v5.0 - Full Complete Version)
+   Silver Player — UI Controller (v6.0 - The Absolute Full Version)
    ============================================================ */
 
 (function () {
@@ -7,32 +7,71 @@
 
     // ============ (0) نظام اللغات ============
     window.setLanguage = function(lang) {
-        // حفظ اللغة الحالية للجلسة فقط (لتغيير اتجاه الصفحة والخطوط)
+        // حفظ اللغة للجلسة الحالية
+        window.currentLang = lang;
         document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
         document.documentElement.lang = lang;
 
+        const t = translations[lang];
+        if (!t) return;
+
+        // 1. ترجمة العناصر التي تحتوي على data-i18n
         document.querySelectorAll('[data-i18n]').forEach(element => {
             const key = element.getAttribute('data-i18n');
-            if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) {
-                // الحفاظ على الأيقونات: نغير النص فقط ونترك عناصر HTML كما هي
+            if (t[key]) {
                 if (element.children.length > 0) {
                     for (let i = element.childNodes.length - 1; i >= 0; i--) {
                         if (element.childNodes[i].nodeType === Node.TEXT_NODE && element.childNodes[i].textContent.trim() !== '') {
-                            element.childNodes[i].textContent = ' ' + translations[lang][key];
+                            element.childNodes[i].textContent = ' ' + t[key];
                             break;
                         }
                     }
                 } else {
-                    element.textContent = translations[lang][key];
+                    element.textContent = t[key];
                 }
             }
+        });
+
+        // 2. ترجمة إجبارية لعناصر لم يكن بها data-i18n في الـ HTML
+        const forceTranslate = {
+            '.palace-effect-controls h4': t.palace_title,
+            '.stereo-widener-controls h4': t.widener_title,
+            '.balance-controls h4': t.balance_title,
+            '.haas-controls h4': t.haas_title,
+            '.audio-enhancement-controls h4': t.boost_title,
+            '.eq-header h4': t.eq_title,
+            '.analysis-panel h4': t.spectrum,
+            '#volumeValue': t.main_vol,
+            '#boostIndicator': t.boost,
+            '#bassValue': t.bass_boost,
+            '#speedValue': t.speed,
+            '#reverbValue': t.reverb
+        };
+
+        for (const [selector, text] of Object.entries(forceTranslate)) {
+            const el = document.querySelector(selector);
+            if (el) {
+                const icon = el.querySelector('i');
+                if (icon) {
+                    el.innerHTML = '';
+                    el.appendChild(icon);
+                    el.appendChild(document.createTextNode(' ' + text));
+                } else {
+                    el.textContent = text;
+                }
+            }
+        }
+
+        // ترجمة أزرار الـ Presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            const preset = btn.dataset.preset;
+            if (t[preset]) btn.textContent = t[preset];
         });
 
         // إخفاء شاشة اختيار اللغة
         const overlay = document.getElementById('langOverlay');
         if (overlay) overlay.classList.add('hidden');
         
-        // إعادة تهيئة الأيقونات بعد تغيير النصوص
         if (typeof lucide !== 'undefined') lucide.createIcons();
     };
 
@@ -44,6 +83,8 @@
 
     const audio = new Audio();
     const engine = new SilverAudioEngine();
+    window.currentLang = 'ar'; // اللغة الافتراضية
+    const t = (key) => translations[window.currentLang][key] || key;
 
     let songs = [];
     let currentIndex = 0;
@@ -77,7 +118,7 @@
     let wordTimeline = [];
     let rawLyricsContent = null;
     let rawLyricsFileName = null;
-    let currentMode = 'word'; // word | sentence | stage
+    let currentMode = 'word';
     let lastStageIndex = -1;
     let stageTransitionTimeout = null;
     let _lastWordIdx = -1;
@@ -182,9 +223,9 @@
         if (!song) { navigator.mediaSession.metadata = null; return; }
         try {
             navigator.mediaSession.metadata = new MediaMetadata({
-                title: song.title || 'أغنية غير معروفة',
-                artist: song.artist || 'فنان فضي',
-                album: 'المشغل الفضي',
+                title: song.title || 'Unknown',
+                artist: song.artist || 'Silver Artist',
+                album: 'Silver Player',
                 artwork: song.cover ? [{ src: song.cover, sizes: '200x200', type: 'image/png' }] : []
             });
         } catch (_) {}
@@ -283,7 +324,6 @@
                     startWaveformProgress();
                     updateMediaSession();
                     stopAutoResume();
-                    showToast('تم استئناف الموسيقى تلقائياً');
                 } catch (_) {
                     attemptResume();
                 }
@@ -310,7 +350,6 @@
     }
 
     waveformClickTarget.addEventListener('click', e => handleWaveformSeek(e.clientX));
-
     waveformClickTarget.addEventListener('mousedown', e => {
         if (!audio.duration || !waveformData) return;
         const rect = waveformContainer.getBoundingClientRect();
@@ -366,8 +405,8 @@
         const diffX = e.touches[0].clientX - touchStartX;
         if (Math.abs(diffX) > 60) {
             touchHandled = true;
-            if (diffX < -40) { playNext(); showToast('الأغنية التالية'); }
-            else { playPrev(); showToast('الأغنية السابقة'); }
+            if (diffX < -40) { playNext(); }
+            else { playPrev(); }
         }
     }, { passive: true });
 
@@ -383,18 +422,17 @@
     function updateLyricsByTime(currentTime) {
         if (currentMode === 'word') {
             if (!wordTimeline.length) {
-                if (lyricsWordDiv.textContent !== 'ارفع SRT/LRC')
-                    lyricsWordDiv.textContent = 'ارفع SRT/LRC';
+                if (lyricsWordDiv.textContent !== t('lyrics_ready')) lyricsWordDiv.textContent = t('lyrics_ready');
                 return;
             }
             while (_lastWordIdx + 1 < wordTimeline.length && wordTimeline[_lastWordIdx + 1].time <= currentTime) _lastWordIdx++;
             while (_lastWordIdx >= 0 && wordTimeline[_lastWordIdx].time > currentTime) _lastWordIdx--;
             const foundWord = _lastWordIdx >= 0 ? wordTimeline[_lastWordIdx].word : null;
-            const newText = foundWord || 'استعد';
+            const newText = foundWord || '...';
             if (lyricsWordDiv.textContent !== newText) lyricsWordDiv.textContent = newText;
         } else if (currentMode === 'sentence') {
             if (!srtCues.length) {
-                if (lyricsWordDiv.textContent !== 'ارفع SRT/LRC') lyricsWordDiv.textContent = 'ارفع SRT/LRC';
+                if (lyricsWordDiv.textContent !== t('lyrics_ready')) lyricsWordDiv.textContent = t('lyrics_ready');
                 return;
             }
             while (_lastCueIdx + 1 < srtCues.length && srtCues[_lastCueIdx + 1].start <= currentTime) _lastCueIdx++;
@@ -404,15 +442,13 @@
                 const c = srtCues[_lastCueIdx];
                 if (currentTime >= c.start && currentTime <= c.end) foundCue = c;
             }
-            let newText = 'يترقب';
-            if (foundCue) {
-                newText = foundCue.text.length > 85 ? foundCue.text.substring(0, 85) + '...' : foundCue.text;
-            }
+            let newText = '...';
+            if (foundCue) newText = foundCue.text.length > 85 ? foundCue.text.substring(0, 85) + '...' : foundCue.text;
             if (lyricsWordDiv.textContent !== newText) lyricsWordDiv.textContent = newText;
         } else if (currentMode === 'stage') {
             if (!wordTimeline.length) {
                 prevWordDiv.textContent = '';
-                currentWordDiv.textContent = 'ارفع SRT/LRC';
+                currentWordDiv.textContent = t('lyrics_ready');
                 nextWordDiv.textContent = '';
                 return;
             }
@@ -485,13 +521,14 @@
     }
 
     function toggleMode() {
-        if (currentMode === 'word') { currentMode = 'sentence'; toggleModeBtn.textContent = 'وضع: جملة'; }
-        else if (currentMode === 'sentence') { currentMode = 'stage'; toggleModeBtn.textContent = 'وضع: مسرح'; }
-        else { currentMode = 'word'; toggleModeBtn.textContent = 'وضع: كلمة'; }
+        if (currentMode === 'word') { currentMode = 'sentence'; toggleModeBtn.innerHTML = `<i data-lucide="repeat"></i> ${t('mode_sentence')}`; }
+        else if (currentMode === 'sentence') { currentMode = 'stage'; toggleModeBtn.innerHTML = `<i data-lucide="repeat"></i> ${t('mode_stage')}`; }
+        else { currentMode = 'word'; toggleModeBtn.innerHTML = `<i data-lucide="repeat"></i> ${t('mode_word')}`; }
         resetLyricsCache();
         switchUIMode();
         enableSlow3D(isPlaying);
         if (!isNaN(audio.currentTime)) updateLyricsByTime(audio.currentTime);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function clearSRT() {
@@ -502,14 +539,14 @@
         rawLyricsContent = null;
         rawLyricsFileName = null;
         srtInput.value = '';
-        srtStatusMsg.textContent = 'تم مسح الترجمة - ارفع SRT أو LRC جديد';
+        srtStatusMsg.textContent = t('clear_lyrics');
         resetLyricsCache();
         if (currentMode === 'stage') {
             prevWordDiv.textContent = '';
-            currentWordDiv.textContent = 'تم المسح';
+            currentWordDiv.textContent = '...';
             nextWordDiv.textContent = '';
         } else {
-            lyricsWordDiv.textContent = 'تم المسح';
+            lyricsWordDiv.textContent = '...';
         }
     }
 
@@ -524,13 +561,13 @@
             wordTimeline = result.words;
             rawLyricsContent = content;
             rawLyricsFileName = fileName;
-            srtStatusMsg.textContent = 'تم تحميل ' + result.cues.length + ' مقطع (' + result.words.length + ' كلمة) - ' + fileName;
+            srtStatusMsg.textContent = '✅ ' + fileName;
             resetLyricsCache();
             if (!isNaN(audio.currentTime)) updateLyricsByTime(audio.currentTime);
         } else if (!songId) {
-            srtStatusMsg.textContent = 'أضف أغنية أولاً قبل رفع الترجمة';
+            srtStatusMsg.textContent = 'أضف أغنية أولاً';
         } else {
-            srtStatusMsg.textContent = 'خطأ في تنسيق الملف';
+            srtStatusMsg.textContent = 'خطأ في التنسيق';
         }
     }
 
@@ -633,13 +670,13 @@
             wordTimeline = saved.words;
             rawLyricsContent = saved.content;
             rawLyricsFileName = saved.fileName;
-            srtStatusMsg.textContent = 'ترجمة محفوظة: ' + saved.cues.length + ' مقطع (' + saved.words.length + ' كلمة) - ' + saved.fileName;
+            srtStatusMsg.textContent = '✅ ' + saved.fileName;
         } else {
             srtCues = [];
             wordTimeline = [];
             rawLyricsContent = null;
             rawLyricsFileName = null;
-            srtStatusMsg.textContent = 'لا توجد ترجمة لهذه الأغنية.';
+            srtStatusMsg.textContent = t('lyrics_ready');
         }
         resetLyricsCache();
         updateLyricsByTime(audio.currentTime || 0);
@@ -685,7 +722,6 @@
 
         const handle = document.createElement('span');
         handle.className = 'drag-handle';
-        handle.title = 'اسحب لإعادة الترتيب';
         handle.textContent = '⋮⋮';
 
         const idxSpan = document.createElement('span');
@@ -703,7 +739,6 @@
 
         const delBtn = document.createElement('button');
         delBtn.className = 'delete-song-btn';
-        delBtn.title = 'حذف الأغنية';
         delBtn.dataset.index = index;
         delBtn.textContent = '×';
 
@@ -778,8 +813,9 @@
         if (songs.length === 0) {
             const empty = document.createElement('div');
             empty.className = 'playlist-empty';
-            empty.textContent = 'لا توجد أغانٍ - أضف ملفات موسيقية';
+            empty.innerHTML = `<i data-lucide="music"></i> ${t('no_songs')}`;
             playlistDiv.appendChild(empty);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         } else {
             const frag = document.createDocumentFragment();
             songs.forEach((_, i) => frag.appendChild(renderPlaylistItem(i)));
@@ -808,8 +844,8 @@
         if (songs.length === 0) {
             currentIndex = 0;
             audio.src = '';
-            songTitleSpan.textContent = 'أضف موسيقى';
-            songArtistSpan.textContent = 'فنان فضي';
+            songTitleSpan.innerHTML = `<i data-lucide="music"></i> ${t('add_music')}`;
+            songArtistSpan.textContent = t('artist_default');
             albumImage.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'200\' viewBox=\'0 0 200 200\'%3E%3Crect width=\'200\' height=\'200\' fill=\'%232A2A38\'/%3E%3C/svg%3E';
             waveformData = null;
             drawWaveform(0, 1);
@@ -817,6 +853,7 @@
             wordTimeline = [];
             resetLyricsCache();
             updateMediaSession();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         } else {
             if (index < currentIndex) currentIndex--;
             if (currentIndex >= songs.length) currentIndex = songs.length - 1;
@@ -825,7 +862,7 @@
         }
         refreshPlaylist();
         updatePlaylistActive();
-        showToast('تم حذف الأغنية');
+        showToast(t('toast_deleted'));
     }
 
     function moveSong(from, to) {
@@ -841,7 +878,7 @@
 
     function clearAllPlaylist() {
         if (songs.length === 0) return;
-        if (!confirm('هل أنت متأكد من مسح قائمة التشغيل بالكامل؟')) return;
+        if (!confirm(t('toast_cleared') + '?')) return;
 
         const currentSrc = songs[currentIndex]?.src;
         for (const song of songs) {
@@ -866,8 +903,8 @@
         stopSpectrumLoop();
         stopWaveformProgress();
 
-        songTitleSpan.textContent = 'أضف موسيقى';
-        songArtistSpan.textContent = 'فنان فضي';
+        songTitleSpan.innerHTML = `<i data-lucide="music"></i> ${t('add_music')}`;
+        songArtistSpan.textContent = t('artist_default');
         waveformData = null;
         srtCues = [];
         wordTimeline = [];
@@ -875,11 +912,12 @@
         updateMediaSession();
         refreshPlaylist();
         updatePlaylistActive();
-        showToast('تم مسح قائمة التشغيل');
+        showToast(t('toast_cleared'));
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function exportPlaylist() {
-        if (songs.length === 0) { showToast('لا توجد أغانٍ للتصدير'); return; }
+        if (songs.length === 0) { showToast(t('toast_no_files')); return; }
         const data = songs.map((s, i) => ({ index: i, title: s.title, artist: s.artist, duration: s.duration }));
         const json = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), songs: data }, null, 2);
         const blob = new Blob([json], { type: 'application/json' });
@@ -889,7 +927,7 @@
         a.download = 'playlist-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         a.click();
         URL.revokeObjectURL(url);
-        showToast('تم تصدير قائمة التشغيل');
+        showToast(t('toast_exported'));
     }
 
     function importPlaylist(file) {
@@ -897,11 +935,10 @@
         reader.onload = e => {
             try {
                 const data = JSON.parse(e.target.result);
-                if (!data.songs || !Array.isArray(data.songs)) throw new Error('تنسيق غير صالح');
-                showToast('تم استيراد ' + data.songs.length + ' أغنية (بيانات مرجعية فقط)');
-                alert('تم استيراد بيانات قائمة التشغيل.\nملاحظة: لا يمكن استعادة الملفات الصوتية الفعلية، يجب إعادة إضافتها يدويًا.');
+                if (!data.songs || !Array.isArray(data.songs)) throw new Error('Invalid format');
+                showToast('Import not fully supported yet');
             } catch (_) {
-                showToast('فشل استيراد الملف: تنسيق غير صالح');
+                showToast('Error importing file');
             }
         };
         reader.readAsText(file, 'UTF-8');
@@ -917,10 +954,10 @@
                 const url = URL.createObjectURL(file);
                 const duration = await getAudioDuration(file);
                 allObjectURLs.push(url);
-                songs.push({ title: file.name.replace(/\.[^/.]+$/, ''), artist: 'فنان فضي', src: url, cover: '', duration });
+                songs.push({ title: file.name.replace(/\.[^/.]+$/, ''), artist: t('artist_default'), src: url, cover: '', duration });
                 addedCount++;
             } catch (err) {
-                console.warn('خطأ أثناء إضافة ملف:', file.name, err);
+                console.warn('Error:', file.name, err);
             }
         }
         refreshPlaylist();
@@ -932,8 +969,8 @@
         }
         updatePlaylistCount();
         hideLoading();
-        if (addedCount > 0) showToast('تمت إضافة ' + addedCount + ' أغنية');
-        else showToast('لم يتم إضافة أي ملفات صالحة');
+        if (addedCount > 0) showToast(t('toast_added').replace('{n}', addedCount));
+        else showToast(t('toast_no_files'));
     }
 
     function stopAlbumRotation() { albumContainer.classList.remove('rotating'); }
@@ -946,7 +983,7 @@
         showLoading();
         audio.src = songs[index].src;
         songTitleSpan.textContent = songs[index].title;
-        songArtistSpan.textContent = songs[index].artist || 'فنان فضي';
+        songArtistSpan.textContent = songs[index].artist || t('artist_default');
         albumImage.src = songs[index].cover || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'200\' viewBox=\'0 0 200 200\'%3E%3Crect width=\'200\' height=\'200\' fill=\'%232A2A38\'/%3E%3C/svg%3E';
         waveformData = null;
 
@@ -956,7 +993,7 @@
         updateMediaSession();
 
         audio.oncanplay = () => hideLoading();
-        audio.onerror = () => { hideLoading(); srtStatusMsg.textContent = 'خطأ في تحميل الملف الصوتي'; };
+        audio.onerror = () => { hideLoading(); srtStatusMsg.textContent = 'Error loading audio'; };
         if (isPlaying) { audio.play().catch(() => {}); enableSlow3D(true); }
         else { enableSlow3D(false); }
         resetLyricsCache();
@@ -979,7 +1016,7 @@
             waveformData = engine.extractWaveformPeaks(result.buffer, 200);
             drawWaveform(0, audio.duration || 1);
         } catch (err) {
-            console.warn('تعذر تحميل الموجة:', err);
+            console.warn('Waveform error:', err);
             waveformData = null;
         }
     }
@@ -1010,7 +1047,7 @@
 
     // ============ (11) أزرار التشغيل ============
     playPauseBtn.onclick = async () => {
-        if (!songs.length) { alert('أضف أغاني أولاً'); return; }
+        if (!songs.length) { alert(t('no_songs')); return; }
         if (!engine.isInitialized()) await engine.init(audio);
 
         if (isPlaying) {
@@ -1037,8 +1074,8 @@
                 startSpectrumLoop();
                 startWaveformProgress();
             } catch (err) {
-                console.warn('تعذر التشغيل:', err);
-                showToast('تعذر بدء التشغيل');
+                console.warn('Play error:', err);
+                showToast(t('toast_play_error'));
             }
         }
         isPlaying = !isPlaying;
@@ -1107,7 +1144,7 @@
 
     const cameraToggleChip = $('cameraToggleChip');
     cameraToggleChip.onclick = () => {
-        if (powerSave) { showToast('وضع توفير الطاقة مفعّل'); return; }
+        if (powerSave) return;
         isCameraRotating = !isCameraRotating;
         if (isCameraRotating) {
             cameraToggleChip.classList.add('active-chip');
@@ -1146,11 +1183,6 @@
             stereoWidenerChip.classList.toggle('active-chip', enabled);
             if (stereoWidenerControls) stereoWidenerControls.style.display = enabled ? 'block' : 'none';
             engine.enableWidener(enabled);
-            if (widenerStatus) {
-                widenerStatus.textContent = enabled
-                    ? 'التوسيع نشط — ' + Math.round(engine.getState().widenerValue * 100) + '%'
-                    : 'التوسيع متوقف (الصوت أصلي)';
-            }
         };
     }
 
@@ -1159,9 +1191,6 @@
             const percent = parseInt(e.target.value, 10);
             if (widenerValueDisplay) widenerValueDisplay.textContent = percent + '%';
             engine.setWidenerWidth(percent / 100);
-            if (widenerStatus && stereoWidenerChip.classList.contains('active-chip')) {
-                widenerStatus.textContent = 'التوسيع نشط — ' + percent + '%';
-            }
         };
     }
 
@@ -1170,7 +1199,6 @@
             if (widenerSlider) widenerSlider.value = 100;
             if (widenerValueDisplay) widenerValueDisplay.textContent = '100%';
             engine.setWidenerWidth(1);
-            if (widenerStatus) widenerStatus.textContent = 'تم الإرجاع للوضع الطبيعي';
         };
     }
 
@@ -1191,20 +1219,8 @@
     const rightGainDisplay = $('rightGainDisplay');
     const resetBalanceBtn = $('resetBalanceBtn');
     const swapBalanceBtn = $('swapBalanceBtn');
-    const balanceStatusEl = $('balanceStatus');
     const testLeftBtn = $('testLeftBtn');
     const testRightBtn = $('testRightBtn');
-
-    function updateBalanceUI() {
-        if (!balanceStatusEl) return;
-        const s = engine.getState();
-        if (!s.balanceEnabled) { balanceStatusEl.textContent = 'التوازن متوقف — الصوت أصلي'; return; }
-        balanceStatusEl.textContent =
-            'نشط | يسار ' + Math.round(s.balanceLeftTrim * 100) +
-            '% | يمين ' + Math.round(s.balanceRightTrim * 100) +
-            '% | توازن ' + s.balanceValue +
-            (s.balanceSwapped ? ' | مبدّل' : '');
-    }
 
     if (balanceChip) {
         balanceChip.onclick = () => {
@@ -1212,7 +1228,6 @@
             balanceChip.classList.toggle('active-chip', enabled);
             if (balanceControlsEl) balanceControlsEl.style.display = enabled ? 'block' : 'none';
             engine.enableBalance(enabled);
-            updateBalanceUI();
         };
     }
 
@@ -1229,36 +1244,23 @@
         balanceSliderEl.oninput = e => {
             balanceValueDisplay.textContent = (e.target.value > 0 ? '+' : '') + e.target.value;
             applyBalanceFromUI();
-            updateBalanceUI();
         };
     }
-    if (leftGainSlider) {
-        leftGainSlider.oninput = e => { leftGainDisplay.textContent = e.target.value + '%'; applyBalanceFromUI(); updateBalanceUI(); };
-    }
-    if (rightGainSlider) {
-        rightGainSlider.oninput = e => { rightGainDisplay.textContent = e.target.value + '%'; applyBalanceFromUI(); updateBalanceUI(); };
-    }
+    if (leftGainSlider) leftGainSlider.oninput = e => { leftGainDisplay.textContent = e.target.value + '%'; applyBalanceFromUI(); };
+    if (rightGainSlider) rightGainSlider.oninput = e => { rightGainDisplay.textContent = e.target.value + '%'; applyBalanceFromUI(); };
+    
     if (resetBalanceBtn) {
         resetBalanceBtn.onclick = () => {
-            balanceSliderEl.value = 0;
-            leftGainSlider.value = 100;
-            rightGainSlider.value = 100;
-            balanceValueDisplay.textContent = '0';
-            leftGainDisplay.textContent = '100%';
-            rightGainDisplay.textContent = '100%';
+            balanceSliderEl.value = 0; leftGainSlider.value = 100; rightGainSlider.value = 100;
+            balanceValueDisplay.textContent = '0'; leftGainDisplay.textContent = '100%'; rightGainDisplay.textContent = '100%';
             swapBalanceBtn.dataset.swapped = '0';
             applyBalanceFromUI();
-            updateBalanceUI();
-            showToast('تم إرجاع التوازن للطبيعي');
         };
     }
     if (swapBalanceBtn) {
         swapBalanceBtn.onclick = () => {
-            const current = swapBalanceBtn.dataset.swapped === '1';
-            swapBalanceBtn.dataset.swapped = current ? '0' : '1';
+            swapBalanceBtn.dataset.swapped = swapBalanceBtn.dataset.swapped === '1' ? '0' : '1';
             applyBalanceFromUI();
-            updateBalanceUI();
-            showToast(current ? 'تم إلغاء التبديل' : 'تم تبديل L/R');
         };
     }
     if (testLeftBtn) testLeftBtn.onclick = () => engine.playBalanceTestTone('left');
@@ -1267,48 +1269,6 @@
     // ============ (15) Haas ============
     const haasChip = $('haasChip');
     const haasControlsEl = $('haasControls');
-    const haasStatusEl = $('haasStatus');
-
-    function updateHaasUI() {
-        const s = engine.getState();
-        const h = s.haas;
-        const invL = $('haasInvL');
-        const invR = $('haasInvR');
-        if (invL) {
-            invL.style.background = h.invertL ? 'linear-gradient(145deg, #FF8A8A, #FFAAAA)' : '';
-            invL.style.color = h.invertL ? '#0A0A0D' : '';
-        }
-        if (invR) {
-            invR.style.background = h.invertR ? 'linear-gradient(145deg, #FF8A8A, #FFAAAA)' : '';
-            invR.style.color = h.invertR ? '#0A0A0D' : '';
-        }
-        if (haasStatusEl) {
-            if (!s.haasEnabled) haasStatusEl.textContent = 'Haas متوقف — الصوت أصلي';
-            else {
-                haasStatusEl.textContent =
-                    'نشط | L: ' + h.delayL.toFixed(1) + 'ms (جاف ' + Math.round(h.dryL * 100) + '% | مؤجل ' + Math.round(h.wetL * 100) + '%) | ' +
-                    'R: ' + h.delayR.toFixed(1) + 'ms (جاف ' + Math.round(h.dryR * 100) + '% | مؤجل ' + Math.round(h.wetR * 100) + '%)';
-            }
-        }
-    }
-
-    function syncHaasSliders() {
-        const h = engine.getState().haas;
-        const set = (id, val, dispId, dispVal) => {
-            const el = $(id);
-            if (el) el.value = val;
-            const d = $(dispId);
-            if (d) d.textContent = dispVal;
-        };
-        set('haasDelayL', h.delayL, 'haasDelayLDisplay', h.delayL.toFixed(1) + ' ms');
-        set('haasDelayR', h.delayR, 'haasDelayRDisplay', h.delayR.toFixed(1) + ' ms');
-        set('haasDryL', Math.round(h.dryL * 100), 'haasDryLDisplay', Math.round(h.dryL * 100) + '%');
-        set('haasDryR', Math.round(h.dryR * 100), 'haasDryRDisplay', Math.round(h.dryR * 100) + '%');
-        set('haasWetL', Math.round(h.wetL * 100), 'haasWetLDisplay', Math.round(h.wetL * 100) + '%');
-        set('haasWetR', Math.round(h.wetR * 100), 'haasWetRDisplay', Math.round(h.wetR * 100) + '%');
-        set('haasLPF', h.lpf, 'haasLPFDisplay', h.lpf + ' Hz');
-        updateHaasUI();
-    }
 
     if (haasChip) {
         haasChip.onclick = () => {
@@ -1316,7 +1276,6 @@
             haasChip.classList.toggle('active-chip', enabled);
             if (haasControlsEl) haasControlsEl.style.display = enabled ? 'block' : 'none';
             engine.enableHaas(enabled);
-            updateHaasUI();
         };
     }
 
@@ -1332,92 +1291,15 @@
 
     haasSliderBindings.forEach(b => {
         const el = $(b.id);
-        if (!el) return;
-        el.addEventListener('input', e => {
+        if (el) el.addEventListener('input', e => {
             const v = parseFloat(e.target.value);
             b.apply(v);
             const d = $(b.disp);
             if (d) d.textContent = b.fmt(v);
-            updateHaasUI();
         });
     });
 
-    const invLBtn = $('haasInvL');
-    const invRBtn = $('haasInvR');
-    if (invLBtn) invLBtn.onclick = () => {
-        const current = engine.getState().haas.invertL;
-        engine.setHaasState({ invertL: !current });
-        updateHaasUI();
-        showToast(!current ? 'عكس طور اليسار' : 'طور اليسار طبيعي');
-    };
-    if (invRBtn) invRBtn.onclick = () => {
-        const current = engine.getState().haas.invertR;
-        engine.setHaasState({ invertR: !current });
-        updateHaasUI();
-        showToast(!current ? 'عكس طور اليمين' : 'طور اليمين طبيعي');
-    };
-
-    document.querySelectorAll('.haas-preset').forEach(btn => {
-        btn.onclick = () => {
-            engine.applyHaasPreset(btn.dataset.preset);
-            syncHaasSliders();
-            showToast('تم تطبيق preset: ' + btn.dataset.preset);
-        };
-    });
-
-    // ============ (16) Modals & Burger ============
-    const infoChip = $('infoChip');
-    const infoModal = $('infoModal');
-    const closeInfoModalBtn = $('closeInfoModal');
-    infoChip.onclick = () => infoModal.classList.add('open');
-    closeInfoModalBtn.onclick = () => infoModal.classList.remove('open');
-    infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.remove('open'); });
-
-    const shortcutsFab = $('shortcutsFab');
-    const shortcutsModal = $('shortcutsModal');
-    const closeShortcutsModalBtn = $('closeShortcutsModal');
-    shortcutsFab.onclick = () => shortcutsModal.classList.add('open');
-    closeShortcutsModalBtn.onclick = () => shortcutsModal.classList.remove('open');
-    shortcutsModal.addEventListener('click', e => { if (e.target === shortcutsModal) shortcutsModal.classList.remove('open'); });
-
-    $('fullscreenFab').onclick = () => {
-        if (document.fullscreenElement) document.exitFullscreen();
-        else document.documentElement.requestFullscreen().catch(() => {});
-    };
-
-    burgerMenuBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        burgerDropdown.classList.toggle('open');
-        burgerMenuBtn.classList.toggle('active');
-    });
-    document.addEventListener('click', e => {
-        if (!burgerDropdown.contains(e.target) && !burgerMenuBtn.contains(e.target)) {
-            burgerDropdown.classList.remove('open');
-            burgerMenuBtn.classList.remove('active');
-        }
-    });
-
-    burgerDropdown.querySelectorAll('.dropdown-item').forEach(item => {
-        item.addEventListener('click', () => {
-            const action = item.dataset.action;
-            burgerDropdown.classList.remove('open');
-            burgerMenuBtn.classList.remove('active');
-            if (action === 'camera') cameraToggleChip.click();
-            else if (action === 'palace') palaceToggleChip.click();
-            else if (action === 'boost') boostChip.click();
-            else if (action === 'powersave') powerSaveChip.click();
-            else if (action === 'advanced') advancedToggleChip.click();
-            else if (action === 'info') infoChip.click();
-            else if (action === 'shortcuts') shortcutsFab.click();
-            else if (action === 'widener' && stereoWidenerChip) stereoWidenerChip.click();
-            else if (action === 'balance' && balanceChip) balanceChip.click();
-            else if (action === 'haas' && haasChip) haasChip.click();
-        });
-    });
-
-    // ============ (17) Playlist actions ============
-    $('exportPlaylistBtn').addEventListener('click', exportPlaylist);
-    $('importPlaylistBtn').addEventListener('click', () => $('importPlaylistInput').click());
+    // ============ (16) Playlist actions ============
     $('importPlaylistInput').addEventListener('change', e => {
         if (e.target.files[0]) { importPlaylist(e.target.files[0]); e.target.value = ''; }
     });
@@ -1441,25 +1323,17 @@
         reader.readAsDataURL(e.target.files[0]);
     });
 
-    // ============ (18) Palace Effect ============
+    // ============ (17) Palace Effect ============
     $('applyPalaceEffect').addEventListener('click', () => {
         const size = parseFloat($('palaceSize').value) / 100;
-        const state = engine.getState();
-        const newReverb = Math.min(1, state.reverb + 0.9 * size);
-        engine.setReverb(newReverb);
-        $('palaceStatus').textContent = 'قصر نشط: صدى ' + Math.round(newReverb * 100) + '%';
-    });
-
-    $('resetPalaceEffect').addEventListener('click', () => {
-        engine.setReverb(0.3);
-        $('palaceStatus').textContent = 'تم إعادة التعيين';
+        engine.setReverb(Math.min(1, engine.getState().reverb + 0.9 * size));
     });
 
     $('palaceSize').addEventListener('input', e => {
         $('palaceSizeValue').textContent = e.target.value + '%';
     });
 
-    // ============ (19) Graphic EQ ============
+    // ============ (18) Graphic EQ ============
     function initGraphicEQ() {
         eqCanvas = $('graphicEqCanvas');
         if (!eqCanvas) return;
@@ -1469,9 +1343,11 @@
         if (labelsContainer) {
             labelsContainer.innerHTML = '';
             const labels = ['32', '50', '80', '125', '200', '315', '500', '800', '1.2k', '2k', '3.15k', '5k', '8k', '10k', '12.5k', '16k', '18k', '20k'];
-            labels.forEach(lbl => {
+            
+            // 👇 حل مشكلة تداخل الأرقام: عرض الأرقام الزوجية فقط (0, 2, 4...) 👇
+            labels.forEach((lbl, index) => {
                 const span = document.createElement('span');
-                span.textContent = lbl;
+                span.textContent = (index % 2 === 0) ? lbl : ''; 
                 labelsContainer.appendChild(span);
             });
         }
@@ -1519,41 +1395,6 @@
                 }
             });
         });
-
-        if (resetEqBtn) {
-            resetEqBtn.addEventListener('click', () => {
-                engine.setEQ(new Array(18).fill(0));
-                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-                const flatBtn = document.querySelector('.preset-btn[data-preset="flat"]');
-                if (flatBtn) flatBtn.classList.add('active');
-                scheduleSave();
-            });
-        }
-    }
-
-    function syncBassSliderFromEq() {
-        const bassSlider = $('bassEnhancementSlider');
-        const bassValueSpan = $('bassValue');
-        if (!bassSlider || !bassValueSpan) return;
-        const eq = engine.getEQValues();
-        const bassPercent = Math.round((Math.max(0, eq[0]) / 24) * 100);
-        bassSlider.value = bassPercent;
-        bassValueSpan.textContent = bassPercent + '%';
-        updateBassWarning(bassPercent);
-    }
-
-    function updateBassWarning(percent) {
-        const span = $('bassValue');
-        if (!span) return;
-        if (percent >= 80) {
-            span.style.color = '#ff6666';
-            span.style.fontWeight = 'bold';
-            span.title = 'تشويه محتمل — استخدم وضع Raw للحصول على أقصى إحساس';
-        } else {
-            span.style.color = '';
-            span.style.fontWeight = '';
-            span.title = '';
-        }
     }
 
     function updateEqPoints() {
@@ -1641,8 +1482,7 @@
         const c = engine.getEQConstants();
         let norm = 1 - (canvasY - padY) / gH;
         norm = Math.min(1, Math.max(0, norm));
-        const db = c.min + norm * (c.max - c.min);
-        return Math.round(db * 2) / 2;
+        return Math.round((c.min + norm * (c.max - c.min)) * 2) / 2;
     }
 
     function findClosestPoint(clientX, clientY) {
@@ -1668,14 +1508,12 @@
         engine.setEQ(eq);
         updateEqPoints();
         drawEqCanvas();
-        if (index === 0) syncBassSliderFromEq();
     }
 
     function onEqMouseDown(e) {
         const idx = findClosestPoint(e.clientX, e.clientY);
         if (idx !== -1) {
             activeEqIndex = idx;
-            showEqTooltip(e.clientX, e.clientY, engine.getEQValues()[idx]);
             drawEqCanvas();
             e.preventDefault();
         }
@@ -1684,28 +1522,17 @@
         if (activeEqIndex === -1) return;
         const rect = eqCanvas.getBoundingClientRect();
         const scaleY = (eqCanvas.height / (window.devicePixelRatio || 1)) / rect.height;
-        const canvasY = (e.clientY - rect.top) * scaleY;
-        const newDb = yToDb(canvasY);
+        const newDb = yToDb((e.clientY - rect.top) * scaleY);
         updateSingleBand(activeEqIndex, newDb);
-        showEqTooltip(e.clientX, e.clientY, newDb);
     }
     function onEqMouseUp() {
-        if (activeEqIndex !== -1) {
-            hideEqTooltip();
-            activeEqIndex = -1;
-            drawEqCanvas();
-            scheduleSave();
-        }
+        if (activeEqIndex !== -1) { activeEqIndex = -1; drawEqCanvas(); scheduleSave(); }
     }
     function onEqTouchStart(e) {
         e.preventDefault();
         const t = e.touches[0];
         const idx = findClosestPoint(t.clientX, t.clientY);
-        if (idx !== -1) {
-            activeEqIndex = idx;
-            showEqTooltip(t.clientX, t.clientY, engine.getEQValues()[idx]);
-            drawEqCanvas();
-        }
+        if (idx !== -1) { activeEqIndex = idx; drawEqCanvas(); }
     }
     function onEqTouchMove(e) {
         e.preventDefault();
@@ -1713,32 +1540,14 @@
         const t = e.touches[0];
         const rect = eqCanvas.getBoundingClientRect();
         const scaleY = (eqCanvas.height / (window.devicePixelRatio || 1)) / rect.height;
-        const canvasY = (t.clientY - rect.top) * scaleY;
-        const newDb = yToDb(canvasY);
+        const newDb = yToDb((t.clientY - rect.top) * scaleY);
         updateSingleBand(activeEqIndex, newDb);
-        showEqTooltip(t.clientX, t.clientY, newDb);
     }
     function onEqTouchEnd() {
-        if (activeEqIndex !== -1) {
-            hideEqTooltip();
-            activeEqIndex = -1;
-            drawEqCanvas();
-            scheduleSave();
-        }
-    }
-    function showEqTooltip(clientX, clientY, db) {
-        if (!eqTooltip) return;
-        const rect = eqCanvas.getBoundingClientRect();
-        eqTooltip.textContent = (db > 0 ? '+' : '') + db.toFixed(1) + ' dB';
-        eqTooltip.style.left = (clientX - rect.left) + 'px';
-        eqTooltip.style.top = (clientY - rect.top - 35) + 'px';
-        eqTooltip.style.display = 'block';
-    }
-    function hideEqTooltip() {
-        if (eqTooltip) eqTooltip.style.display = 'none';
+        if (activeEqIndex !== -1) { activeEqIndex = -1; drawEqCanvas(); scheduleSave(); }
     }
 
-    // ============ (20) UI الإضافات الصوتية ============
+    // ============ (19) UI الإضافات الصوتية ============
     let psychoBassSlider = null;
     let psychoBassValueDisplay = null;
     let crossoverSlider = null;
@@ -1755,7 +1564,7 @@
         normDiv.style.cssText = 'margin-top:14px;padding-top:12px;border-top:1px solid rgba(232,232,242,0.15);';
         normDiv.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:12px;color:#D0D0E0;">تطبيع الجهارة (Loudness Norm)</span>
+                <span style="font-size:12px;color:#D0D0E0;" data-i18n="main_vol">تطبيع الجهارة</span>
                 <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;">
                     <input type="checkbox" id="normToggle" checked style="opacity:0;width:0;height:0;position:absolute;">
                     <span id="normToggleTrack" style="position:absolute;top:0;left:0;right:0;bottom:0;background:#E8E8F2;border-radius:24px;transition:.3s;"></span>
@@ -1769,23 +1578,20 @@
         const bassDiv = document.createElement('div');
         bassDiv.style.cssText = 'margin-top:14px;';
         bassDiv.innerHTML = `
-            <div>جهير سايكو (Psycho-Bass) <span id="psychoBassValue">0%</span></div>
+            <div>جهير سايكو <span id="psychoBassValue">0%</span></div>
             <input type="range" class="enhancement-slider" id="psychoBassSlider" min="0" max="100" value="0">
             <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:11px;color:#B0B0C8;">
                 <span>Crossover</span>
                 <span id="crossoverValue">120 Hz</span>
             </div>
             <input type="range" class="enhancement-slider" id="crossoverSlider" min="60" max="200" value="120" step="5">
-            <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-top:2px;">
-                <span>60 Hz (عميق)</span><span>200 Hz (متحكم)</span>
-            </div>
         `;
         panel.appendChild(bassDiv);
 
         const cfDiv = document.createElement('div');
         cfDiv.style.cssText = 'margin-top:14px;';
         cfDiv.innerHTML = `
-            <div>تغذية متقاطعة (Crossfeed) <span id="crossfeedValue">0%</span></div>
+            <div>تغذية متقاطعة <span id="crossfeedValue">0%</span></div>
             <input type="range" class="enhancement-slider" id="crossfeedSlider" min="0" max="100" value="0">
         `;
         panel.appendChild(cfDiv);
@@ -1794,8 +1600,7 @@
         limiterDiv.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(232,232,242,0.15);';
         limiterDiv.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span style="font-size:12px;color:#D0D0E0;font-weight:600;">مستوى الحماية (Limiter)</span>
-                <span style="font-size:10px;color:#888;">اختصار: E</span>
+                <span style="font-size:12px;color:#D0D0E0;font-weight:600;">مستوى الحماية</span>
             </div>
             <div style="display:flex;gap:6px;">
                 <button class="limiter-mode-btn" data-mode="safe" style="flex:1;padding:9px 8px;border-radius:14px;cursor:pointer;font-size:11px;font-weight:bold;font-family:inherit;border:1px solid rgba(232,232,242,0.3);transition:all 0.25s;">آمن</button>
@@ -1892,7 +1697,7 @@
                 btn.style.background = 'linear-gradient(145deg, #E8E8F2, #FFFFFF)';
                 btn.style.color = '#0A0A0D';
                 btn.style.borderColor = '#FFFFFF';
-                btn.style.boxShadow = '0 0 18px rgba(255,255,255,0.6), inset 0 1px 0 rgba(255,255,255,0.9)';
+                btn.style.boxShadow = '0 0 18px rgba(255,255,255,0.6)';
                 btn.style.transform = 'translateY(-1px)';
             } else {
                 btn.style.background = 'linear-gradient(145deg, #1A1A24, #0A0A0D)';
@@ -1911,8 +1716,8 @@
         }
     }
 
-    // ============ (21) حفظ واستعادة الإعدادات ============
-    const SETTINGS_KEY = 'silverPlayerSettings_v5';
+    // ============ (20) حفظ واستعادة الإعدادات ============
+    const SETTINGS_KEY = 'silverPlayerSettings_v6';
 
     function saveSettings() {
         try {
@@ -1921,16 +1726,12 @@
     }
 
     function loadSettings() {
-        const saved = localStorage.getItem(SETTINGS_KEY)
-            || localStorage.getItem('silverPlayerSettings_v4')
-            || localStorage.getItem('silverPlayerSettings_v3')
-            || localStorage.getItem('silverPlayerSettings_v2');
+        const saved = localStorage.getItem(SETTINGS_KEY) || localStorage.getItem('silverPlayerSettings_v5');
         if (!saved) return;
         try {
             const data = JSON.parse(saved);
             engine.deserialize(data);
 
-            // مزامنة الـ UI مع الحالة
             const s = engine.getState();
             volumeProgress.style.width = (100 * s.volumeEnhance) + '%';
             const vESlider = $('volumeEnhancementSlider');
@@ -1963,11 +1764,9 @@
             if (rightGainSlider) rightGainSlider.value = Math.round(s.balanceRightTrim * 100);
             if (rightGainDisplay) rightGainDisplay.textContent = Math.round(s.balanceRightTrim * 100) + '%';
             if (swapBalanceBtn) swapBalanceBtn.dataset.swapped = s.balanceSwapped ? '1' : '0';
-            updateBalanceUI();
 
             if (haasChip) haasChip.classList.toggle('active-chip', s.haasEnabled);
             if (haasControlsEl) haasControlsEl.style.display = s.haasEnabled ? 'block' : 'none';
-            syncHaasSliders();
 
             if (normToggle) normToggle.checked = s.normEnabled;
             updateNormToggleVisual();
@@ -1988,161 +1787,12 @@
             updateNormDisplay(s.normGain);
             updateEqPoints();
             drawEqCanvas();
-            syncBassSliderFromEq();
         } catch (e) {
-            console.warn('إعدادات غير صالحة:', e);
+            console.warn('Settings error:', e);
         }
     }
 
-    // ============ (22) شرائط التحكم الأصلية ============
-    $('reverb').oninput = e => {
-        const val = parseFloat(e.target.value) / 100;
-        $('reverbValue').textContent = e.target.value + '%';
-        engine.setReverb(val);
-        scheduleSave();
-    };
-
-    $('playbackSpeed').oninput = e => {
-        const rate = e.target.value / 100;
-        audio.playbackRate = rate;
-        engine.setPlaybackRate(rate, audio);
-        $('speedValue').textContent = e.target.value + '%';
-    };
-
-    $('volumeEnhancementSlider').oninput = e => {
-        const val = e.target.value / 100;
-        $('volumeValue').textContent = e.target.value + '%';
-        engine.setVolumeEnhance(val);
-        scheduleSave();
-    };
-
-    $('boostEnhancementSlider').oninput = e => {
-        const level = 1 + 2 * (e.target.value / 100);
-        $('boostIndicator').textContent = 'x' + level.toFixed(1);
-        engine.setBoost(level);
-        const active = level > 1.1;
-        boostChip.classList.toggle('active-chip', active);
-        engine.setBoostActive(active);
-        scheduleSave();
-    };
-
-    $('bassEnhancementSlider').oninput = e => {
-        const percent = parseInt(e.target.value, 10);
-        const db = (percent / 100) * 24;
-        const eq = engine.getEQValues();
-        eq[0] = db;
-        engine.setEQ(eq);
-        $('bassValue').textContent = percent + '%';
-        updateBassWarning(percent);
-        updateEqPoints();
-        drawEqCanvas();
-        scheduleSave();
-    };
-
-    // ============ (23) اختصارات ============
-    document.addEventListener('keydown', e => {
-        const tag = (e.target.tagName || '').toUpperCase();
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        switch (e.key) {
-            case ' ': e.preventDefault(); playPauseBtn.click(); break;
-            case 'ArrowRight': nextBtn.click(); break;
-            case 'ArrowLeft': prevBtn.click(); break;
-            case 'ArrowUp':
-                audio.volume = Math.min(1, audio.volume + 0.05);
-                volumeProgress.style.width = (100 * audio.volume) + '%';
-                engine.setVolumeEnhance(audio.volume);
-                break;
-            case 'ArrowDown':
-                audio.volume = Math.max(0, audio.volume - 0.05);
-                volumeProgress.style.width = (100 * audio.volume) + '%';
-                engine.setVolumeEnhance(audio.volume);
-                break;
-            case 'r': case 'R': repeatBtn.click(); break;
-            case 's': case 'S': shuffleBtn.click(); break;
-            case 'b': case 'B': boostChip.click(); break;
-            case 'c': case 'C': cameraToggleChip.click(); break;
-            case 'p': case 'P': powerSaveChip.click(); break;
-            case 't': case 'T': palaceToggleChip.click(); break;
-            case 'h': case 'H': advancedToggleChip.click(); break;
-            case 'w': case 'W': if (stereoWidenerChip) stereoWidenerChip.click(); break;
-            case 'l': case 'L': if (balanceChip) balanceChip.click(); break;
-            case 'd': case 'D': if (haasChip) haasChip.click(); break;
-            case 'e': case 'E': engine.cycleLimiterMode(); updateLimiterModeUI(); break;
-        }
-    });
-
-    // ============ (24) Drag & Drop ============
-    let dragCounter = 0;
-    document.addEventListener('dragenter', e => {
-        e.preventDefault();
-        dragCounter++;
-        document.body.classList.add('drag-over');
-        dropOverlay.classList.add('show');
-    });
-    document.addEventListener('dragleave', () => {
-        dragCounter = Math.max(0, dragCounter - 1);
-        if (dragCounter === 0) {
-            document.body.classList.remove('drag-over');
-            dropOverlay.classList.remove('show');
-        }
-    });
-    document.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); });
-    document.addEventListener('drop', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        dragCounter = 0;
-        document.body.classList.remove('drag-over');
-        dropOverlay.classList.remove('show');
-
-        const files = Array.from(e.dataTransfer.files);
-        if (!files.length) return;
-
-        const audioFiles = [];
-        let lyricsFile = null;
-        const audioExts = ['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a', 'opus'];
-        const lyricsExts = ['srt', 'lrc', 'txt'];
-
-        for (const file of files) {
-            const ext = file.name.split('.').pop().toLowerCase();
-            if (audioExts.includes(ext)) audioFiles.push(file);
-            else if (lyricsExts.includes(ext) && !lyricsFile) lyricsFile = file;
-        }
-        if (audioFiles.length) addSongs(audioFiles);
-        if (lyricsFile) {
-            const reader = new FileReader();
-            reader.onload = ev => processLyricsFile(ev.target.result, lyricsFile.name);
-            reader.readAsText(lyricsFile, 'UTF-8');
-        }
-    });
-
-    // ============ (25) beforeunload ============
-    window.addEventListener('beforeunload', () => {
-        try {
-            allObjectURLs.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
-            allObjectURLs = [];
-        } catch (_) {}
-    });
-
-    // ============ (26) النجوم ============
-    function createStars() {
-        const container = $('starsBackground');
-        if (!container) return;
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < 120; i++) {
-            const star = document.createElement('div');
-            star.classList.add('star');
-            const size = (Math.random() * 3 + 1) + 'px';
-            star.style.width = size;
-            star.style.height = size;
-            star.style.left = Math.random() * 100 + '%';
-            star.style.top = Math.random() * 100 + '%';
-            star.style.animationDelay = (Math.random() * 4) + 's';
-            frag.appendChild(star);
-        }
-        container.appendChild(frag);
-    }
-
-    // ============ (27) حلقات الرسم البصري ============
+    // ============ (21) حلقات الرسم البصري ============
     function startSpectrumLoop() {
         if (!spectrumCanvas || spectrumAnimId) return;
         function loop() {
@@ -2199,7 +1849,7 @@
         if (visualizerAnimId) { cancelAnimationFrame(visualizerAnimId); visualizerAnimId = null; }
     }
 
-    // ============ (28) التهيئة ============
+    // ============ (22) التهيئة ============
     function init() {
         switchUIMode();
         enableSlow3D(false);
@@ -2223,18 +1873,17 @@
         if (stereoWidenerControls) stereoWidenerControls.style.display = engine.getState().widenerEnabled ? 'block' : 'none';
         if (balanceChip) balanceChip.classList.toggle('active-chip', engine.getState().balanceEnabled);
         if (balanceControlsEl) balanceControlsEl.style.display = engine.getState().balanceEnabled ? 'block' : 'none';
-        updateBalanceUI();
         if (haasChip) haasChip.classList.toggle('active-chip', engine.getState().haasEnabled);
         if (haasControlsEl) haasControlsEl.style.display = engine.getState().haasEnabled ? 'block' : 'none';
-        syncHaasSliders();
 
         updateNormToggleVisual();
         updateLimiterModeUI();
 
-        // ربط onStateChange بالحفظ التلقائي
         engine.onStateChange(() => scheduleSave());
 
-        // 🌟 إظهار شاشة اختيار اللغة في كل مرة يدخل فيها المستخدم (بناءً على طلبك)
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        // 🌟 إظهار شاشة اختيار اللغة دائماً
         const overlay = document.getElementById('langOverlay');
         if (overlay) {
             overlay.classList.remove('hidden');
