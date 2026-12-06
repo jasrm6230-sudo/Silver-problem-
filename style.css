@@ -1,553 +1,146 @@
 /* ============================================================
-   المشغل الفضي الفاخر — style.css (احترافي v2)
+   المشغل الفضي الفاخر — style.css (النسخة الاحترافية v3)
+   تحتوي على: تصميم فاخر + تأثيرات 3D للكلمات + ألوان متغيرة
    ============================================================ */
 
 /* ============================================================
-   1) نظام الألوان (CSS Variables) — كل حاجة هنا
+   1) المتغيرات العامة (نظام الألوان)
    ============================================================ */
 :root {
-    /* الخلفيات */
-    --bg-deep:        #040405;
-    --bg-main:        #0A0A0D;
-    --bg-surface:     #10101A;
-    --bg-elevated:    #1A1A24;
-    --bg-panel:       rgba(20, 20, 28, 0.7);
-    --bg-input:       #13131A;
-
-    /* الفضي (اللون الأساسي) */
-    --silver-100:     #FFFFFF;       /* أبيض ناصع (أعلى) */
-    --silver-200:     #F0F0FF;
-    --silver-300:     #E8E8F2;       /* الفضي الأساسي */
-    --silver-400:     #D0D0E0;
-    --silver-500:     #B0B0C0;       /* فضي باهت (الأيقونات العادية) */
-    --silver-600:     #8888A0;
-    --silver-700:     #5A5A70;
-    --silver-800:     #3A3A4E;
-    --silver-900:     #2A2A38;
-
-    /* الحالات الوظيفية */
-    --icon-default:   var(--silver-500);
-    --icon-hover:     var(--silver-100);
-    --icon-active:    var(--silver-100);
-    --icon-on-light:  #0A0A0D;       /* لما تكون الأيقونة على خلفية بيضاء */
-    --icon-danger:    #FF6B6B;
-
-    /* الحدود */
-    --border-subtle:  rgba(232, 232, 242, 0.08);
-    --border-default: rgba(232, 232, 242, 0.2);
-    --border-strong:  rgba(232, 232, 242, 0.5);
-    --border-white:   rgba(255, 255, 255, 0.85);
-
-    /* التوهجات */
-    --glow-soft:      0 0 12px rgba(232, 232, 242, 0.2);
-    --glow-medium:    0 0 20px rgba(232, 232, 242, 0.4);
-    --glow-strong:    0 0 28px rgba(255, 255, 255, 0.6);
-
-    /* الظلال */
-    --shadow-sm:      0 3px 8px rgba(0, 0, 0, 0.3);
-    --shadow-md:      0 8px 20px rgba(0, 0, 0, 0.5);
-    --shadow-lg:      0 20px 45px rgba(0, 0, 0, 0.7);
-
-    /* الزوايا */
-    --radius-sm:      10px;
-    --radius-md:      16px;
-    --radius-lg:      24px;
-    --radius-xl:      35px;
-    --radius-pill:    50px;
-
-    /* الخطوط */
-    --font-base:      'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-
-    /* الحركة */
-    --transition-fast:  0.15s ease;
-    --transition-base:  0.25s ease;
-    --transition-slow:  0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --bg-dark: #050508;
+    --bg-panel: rgba(16, 16, 24, 0.85);
+    --bg-elevated: #1A1A24;
+    
+    --silver-light: #FFFFFF;
+    --silver-main: #E8E8F2;
+    --silver-dark: #8A8AA0;
+    
+    --accent-glow: rgba(232, 232, 242, 0.4);
+    --danger: #FF5555;
+    
+    --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 /* ============================================================
-   2) Reset & Base
+   2) إعدادات عامة (Reset)
    ============================================================ */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: var(--font-base);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     -webkit-tap-highlight-color: transparent;
 }
 
 body {
-    background: radial-gradient(circle at center, var(--bg-main) 0%, var(--bg-deep) 100%);
-    color: var(--silver-300);
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(50, 50, 70, 0.15), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(40, 40, 60, 0.15), transparent 25%);
+    color: var(--silver-main);
     min-height: 100vh;
     display: flex;
-    flex-direction: column;
+    justify-content: center;
     padding: 20px;
-    padding-top: 70px;
+    padding-top: 80px; /* مساحة للشريط العلوي */
     overflow-x: hidden;
-    transition: background var(--transition-base);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-body.drag-over {
-    background: radial-gradient(circle at center, #1A1A28 0%, var(--bg-main) 100%);
-    box-shadow: inset 0 0 80px rgba(232, 232, 242, 0.15);
 }
 
 /* ============================================================
-   3) أيقونات Lucide — النظام الأساسي للألوان
+   3) الحاوية الرئيسية للمشغل
    ============================================================ */
-[data-lucide] {
-    color: var(--icon-default);
-    stroke-width: 1.6;
-    transition: color var(--transition-base), transform var(--transition-fast);
-    display: inline-block;
-    vertical-align: middle;
-    flex-shrink: 0;
-}
-
-/* حجم افتراضي حسب السياق */
-button [data-lucide],
-label [data-lucide] {
-    width: 1em;
-    height: 1em;
-}
-
-/* ============================================================
-   4) الخلفيات (النجوم والإضاءة)
-   ============================================================ */
-.stars-background {
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-}
-
-.star {
-    position: absolute;
-    background-color: var(--silver-300);
-    border-radius: 50%;
-    animation: twinkle 4s infinite ease-in-out;
-}
-
-@keyframes twinkle {
-    0%, 100% { opacity: 0.15; }
-    50%      { opacity: 0.7; }
-}
-
-.light-effects {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-}
-
-.light-spot {
-    position: absolute;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(232, 232, 242, 0.1) 0%, transparent 70%);
-    filter: blur(50px);
-    animation: pulseLight 9s infinite alternate;
-}
-
-.light-spot:nth-child(1) { width: 320px; height: 320px; top: 10%; left: 10%; }
-.light-spot:nth-child(2) {
-    width: 450px; height: 450px; bottom: 5%; right: 5%;
-    background: radial-gradient(circle, rgba(200, 200, 220, 0.08) 0%, transparent 70%);
-    animation-delay: 2s;
-}
-.light-spot:nth-child(3) {
-    width: 280px; height: 280px; top: 50%; left: 70%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0%, transparent 70%);
-    animation-delay: 4s;
-}
-
-@keyframes pulseLight {
-    0%   { opacity: 0.3; transform: scale(1); }
-    100% { opacity: 0.7; transform: scale(1.15); }
+.main-container {
+    width: 100%;
+    max-width: 500px;
+    background: var(--bg-panel);
+    border-radius: 35px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 
+        0 30px 60px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
 }
 
 /* ============================================================
-   5) الشريط العلوي (Top Bar)
+   4) الشريط العلوي (أزرار التحكم السريع)
    ============================================================ */
 .top-bar {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    z-index: 30;
+    position: absolute;
+    top: 20px;
+    right: 20px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    pointer-events: none;
-}
-
-.top-bar > * { pointer-events: auto; }
-
-/* زر القائمة (Burger) */
-.burger-menu-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, var(--bg-elevated), var(--bg-main));
-    border: 1px solid var(--border-default);
-    color: var(--icon-default);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-base);
-    box-shadow: var(--shadow-sm);
-    flex-shrink: 0;
-}
-
-.burger-menu-btn [data-lucide] {
-    width: 20px;
-    height: 20px;
-    color: inherit;
-}
-
-.burger-menu-btn:hover,
-.burger-menu-btn.active {
-    border-color: var(--border-white);
-    color: var(--icon-hover);
-    background: linear-gradient(145deg, var(--silver-800), var(--silver-900));
-    box-shadow: var(--shadow-md), var(--glow-medium);
-}
-
-/* ============================================================
-   6) أزرار الشريط العلوي (Quick Action Chips)
-   ============================================================ */
-.quick-actions-row {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    gap: 10px;
+    z-index: 10;
 }
 
 .quick-action-chip {
-    min-width: 38px;
-    height: 38px;
-    padding: 0 10px;
-    background: linear-gradient(145deg, var(--bg-input), var(--bg-main));
-    border: 1px solid var(--border-subtle);
-    color: var(--icon-default);
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-base);
-    box-shadow: var(--shadow-sm);
-    white-space: nowrap;
-}
-
-.quick-action-chip [data-lucide] {
-    width: 16px;
-    height: 16px;
-    color: inherit;
-    stroke-width: 1.8;
-}
-
-.quick-action-chip:hover {
-    color: var(--icon-hover);
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
-    background: linear-gradient(145deg, var(--silver-800), var(--silver-900));
-}
-
-/* ===== الزر النشط (شغال) ===== */
-.quick-action-chip.active-chip,
-.quick-action-chip.palace-active {
-    background: linear-gradient(145deg, var(--silver-300), var(--silver-100));
-    color: var(--icon-on-light);
-    border-color: var(--silver-100);
-    box-shadow: var(--glow-strong), var(--shadow-md);
-}
-
-.quick-action-chip.active-chip [data-lucide],
-.quick-action-chip.palace-active [data-lucide] {
-    color: var(--icon-on-light);
-    stroke-width: 2;
-}
-
-/* ============================================================
-   7) القائمة المنسدلة (Burger Dropdown)
-   ============================================================ */
-.burger-dropdown {
-    position: fixed;
-    top: 62px;
-    left: 12px;
-    background: linear-gradient(160deg, var(--bg-elevated), var(--bg-surface));
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    padding: 12px;
-    z-index: 35;
-    display: none;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 220px;
-    box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-}
-
-.burger-dropdown.open { display: flex; }
-
-.dropdown-item {
-    background: rgba(20, 20, 28, 0.6);
-    border: 1px solid var(--border-subtle);
-    color: var(--silver-400);
-    padding: 10px 14px;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    transition: all var(--transition-base);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.dropdown-item [data-lucide] {
-    width: 16px;
-    height: 16px;
-    color: var(--icon-default);
-    transition: color var(--transition-base);
-}
-
-.dropdown-item:hover {
-    background: var(--silver-900);
-    color: var(--silver-100);
-    border-color: var(--border-strong);
-}
-
-.dropdown-item:hover [data-lucide] {
-    color: var(--icon-hover);
-}
-
-/* ============================================================
-   8) الأيقونات العائمة السفلية (FAB)
-   ============================================================ */
-.floating-actions {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 25;
-    display: flex;
-    gap: 10px;
-}
-
-.fab-btn {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: linear-gradient(145deg, var(--bg-elevated), var(--bg-main));
-    border: 1px solid var(--border-default);
-    color: var(--icon-default);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--silver-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-base);
-    box-shadow: var(--shadow-md);
+    transition: var(--transition);
 }
 
-.fab-btn [data-lucide] {
+.quick-action-chip [data-lucide] {
     width: 18px;
     height: 18px;
-    color: inherit;
 }
 
-.fab-btn:hover {
-    color: var(--icon-hover);
-    border-color: var(--border-white);
-    transform: scale(1.08);
-    box-shadow: var(--shadow-lg), var(--glow-medium);
+.quick-action-chip:hover {
+    color: var(--silver-light);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
 }
 
-/* ============================================================
-   9) المودالات (Modals)
-   ============================================================ */
-.modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    z-index: 1000;
-    justify-content: center;
-    align-items: center;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+.quick-action-chip.active-chip {
+    background: var(--silver-main);
+    color: var(--bg-dark);
+    border-color: var(--silver-main);
+    box-shadow: 0 0 20px var(--accent-glow);
 }
 
-.modal-overlay.open { display: flex; }
-
-.modal-content {
-    background: linear-gradient(145deg, var(--bg-elevated), var(--bg-surface));
-    border-radius: var(--radius-xl);
-    padding: 24px;
-    max-width: 700px;
-    max-height: 85vh;
-    overflow-y: auto;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-lg), 0 0 40px rgba(192, 192, 220, 0.2);
-    width: 90%;
-}
-
-.modal-content h2,
-.modal-content h3 {
-    color: var(--silver-300);
-    text-align: center;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.modal-content h2 [data-lucide],
-.modal-content h3 [data-lucide] {
-    width: 20px;
-    height: 20px;
-    color: var(--silver-300);
-}
-
-.shortcut-item,
-.info-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border-subtle);
-    color: var(--silver-300);
-    font-size: 13px;
-    gap: 8px;
-}
-
-.shortcut-item:last-child,
-.info-item:last-child { border-bottom: none; }
-
-.shortcut-key,
-.info-badge {
-    background: rgba(232, 232, 242, 0.15);
-    color: var(--silver-200);
-    padding: 3px 12px;
-    border-radius: var(--radius-pill);
-    font-weight: 700;
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.5px;
-    flex-shrink: 0;
-}
-
-.info-section-title {
-    font-size: 16px;
-    margin: 14px 0 8px;
-    color: var(--silver-200);
-    border-right: 3px solid var(--silver-300);
-    padding-right: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.info-section-title [data-lucide] {
-    width: 18px;
-    height: 18px;
-    color: var(--silver-300);
+.quick-action-chip.active-chip [data-lucide] {
+    color: var(--bg-dark);
 }
 
 /* ============================================================
-   10) التخطيط الرئيسي
-   ============================================================ */
-.main-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 25px;
-    max-width: 1500px;
-    margin: 0 auto;
-    width: 100%;
-}
-
-.player-section {
-    flex: 1;
-    min-width: 500px;
-    position: relative;
-    transition: transform 0.8s ease;
-    touch-action: pan-y;
-}
-
-@media (max-width: 768px) {
-    .player-section { min-width: 100%; }
-    .quick-action-chip { min-width: 34px; height: 34px; padding: 0 8px; }
-    .burger-menu-btn { width: 36px; height: 36px; }
-    .music-player { border-radius: var(--radius-lg); }
-}
-
-/* ============================================================
-   11) مشغل الموسيقى (Music Player Container)
-   ============================================================ */
-.music-player {
-    width: 100%;
-    background: linear-gradient(145deg, var(--bg-surface), var(--bg-main));
-    border-radius: var(--radius-xl);
-    box-shadow:
-        var(--shadow-lg),
-        0 0 0 1px rgba(232, 232, 242, 0.1),
-        inset 0 1px 0 rgba(232, 232, 242, 0.05);
-    overflow: hidden;
-}
-
-.player-header {
-    background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--silver-900) 100%);
-    padding: 20px;
-    text-align: center;
-    border-bottom: 1px solid var(--border-default);
-}
-
-.player-header h1 {
-    font-size: 22px;
-    margin-bottom: 5px;
-    color: var(--silver-300);
-    text-shadow: 0 0 12px rgba(232, 232, 242, 0.4);
-    letter-spacing: 1px;
-}
-
-.player-header p {
-    font-size: 12px;
-    opacity: 0.8;
-    color: var(--silver-500);
-}
-
-/* ============================================================
-   12) غلاف الألبوم
+   5) غلاف الألبوم (Album Art)
    ============================================================ */
 .album-art-container {
-    position: relative;
     width: 200px;
     height: 200px;
-    margin: 25px auto;
+    margin: 20px auto;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--silver-900), var(--bg-elevated));
+    position: relative;
+    background: #000;
+    box-shadow: 
+        0 20px 40px rgba(0,0,0,0.6),
+        0 0 0 4px rgba(255,255,255,0.05);
     display: flex;
-    justify-content: center;
     align-items: center;
-    box-shadow:
-        0 20px 35px rgba(0, 0, 0, 0.5),
-        0 0 0 3px rgba(232, 232, 242, 0.15);
-    transition: transform 0.5s ease;
+    justify-content: center;
+    transition: var(--transition);
 }
 
 .album-art-container.rotating {
-    animation: rotateAlbum 18s infinite linear;
+    animation: rotateAlbum 15s linear infinite;
 }
 
 @keyframes rotateAlbum {
+    0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
 
@@ -556,1244 +149,438 @@ label [data-lucide] {
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    position: absolute;
     z-index: 1;
 }
 
 /* ============================================================
-   13) معلومات الأغنية
+   6) معلومات الأغنية
    ============================================================ */
 .song-info {
     text-align: center;
-    padding: 0 25px;
+    margin-bottom: 10px;
 }
 
 .song-title {
     font-size: 22px;
     font-weight: 700;
-    margin-bottom: 6px;
-    color: var(--silver-300);
-    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.song-title [data-lucide] {
-    width: 22px;
-    height: 22px;
-    color: var(--silver-400);
+    color: var(--silver-light);
+    margin-bottom: 5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
 }
 
 .song-artist {
     font-size: 14px;
-    color: var(--silver-500);
-    margin-bottom: 20px;
+    color: var(--silver-dark);
+    letter-spacing: 1px;
 }
 
 /* ============================================================
-   14) المُصوِّر (Visualizer)
-   ============================================================ */
-.visualizer-container {
-    width: 100%;
-    height: 55px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 8px 0;
-}
-
-.visualizer {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    height: 45px;
-    gap: 4px;
-}
-
-.bar {
-    width: 5px;
-    background: linear-gradient(to top, var(--silver-600), var(--silver-300));
-    border-radius: 4px;
-    transition: height 0.06s ease;
-}
-
-/* ============================================================
-   15) شريط التقدم والموجة
+   7) شريط التقدم والموجة
    ============================================================ */
 .progress-area {
-    padding: 0 30px;
-    margin-bottom: 15px;
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .waveform-container {
     width: 100%;
     height: 60px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.05);
     position: relative;
-    border-radius: var(--radius-md);
     overflow: hidden;
-    background: var(--bg-main);
-    box-shadow:
-        inset 0 0 10px rgba(0, 0, 0, 0.5),
-        0 0 8px rgba(232, 232, 242, 0.2);
     cursor: pointer;
-    margin: -8px 0 8px 0;
-}
-
-.waveform-click-target {
-    position: absolute;
-    top: -15px;
-    left: 0;
-    right: 0;
-    bottom: -15px;
-    z-index: 5;
-    cursor: pointer;
-}
-
-#waveformCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    position: relative;
-    z-index: 1;
-    pointer-events: none;
 }
 
 .timer {
     display: flex;
     justify-content: space-between;
-    font-size: 13px;
-    color: var(--silver-400);
-    padding: 0 5px;
+    font-size: 12px;
+    color: var(--silver-dark);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.5px;
 }
 
 /* ============================================================
-   16) أزرار التحكم (Controls) — قلب المشغل
+   8) أزرار التحكم (Play, Next, Prev)
    ============================================================ */
 .controls {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 15px;
-    gap: 16px;
+    gap: 25px;
+    margin: 10px 0;
 }
 
 .control-btn {
-    width: 48px;
-    height: 48px;
-    background: linear-gradient(145deg, var(--bg-input), var(--bg-main));
-    border: 1px solid var(--border-subtle);
-    color: var(--icon-default);
+    background: none;
+    border: none;
+    color: var(--silver-dark);
     cursor: pointer;
-    border-radius: 50%;
-    display: inline-flex;
+    transition: var(--transition);
+    display: flex;
     align-items: center;
     justify-content: center;
-    transition: all var(--transition-base);
-    box-shadow: var(--shadow-sm);
-    flex-shrink: 0;
 }
 
 .control-btn [data-lucide] {
-    width: 20px;
-    height: 20px;
-    color: inherit;
-    stroke-width: 1.8;
+    width: 24px;
+    height: 24px;
 }
 
 .control-btn:hover {
-    color: var(--icon-hover);
-    border-color: var(--border-strong);
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md), var(--glow-soft);
+    color: var(--silver-light);
+    transform: scale(1.1);
 }
 
-.control-btn:active {
-    transform: translateY(-1px) scale(0.95);
-}
-
-/* ===== الأزرار اللي بتتفعّل (Repeat, Shuffle) ===== */
-.repeat-btn.active,
-.shuffle-btn.active {
-    color: var(--icon-active);
-    background: linear-gradient(145deg, var(--silver-800), var(--silver-900));
-    border-color: var(--border-white);
-    box-shadow: var(--glow-medium), var(--shadow-md);
-}
-
-.repeat-btn.active [data-lucide],
-.shuffle-btn.active [data-lucide] {
-    color: var(--icon-active);
-    stroke-width: 2.2;
-}
-
-/* ===== زر التشغيل (Play/Pause) — الأكبر ===== */
 .play-pause {
-    width: 68px;
-    height: 68px;
-    background: linear-gradient(135deg, var(--silver-300), var(--silver-100));
-    color: var(--icon-on-light);
-    border: none;
-    box-shadow:
-        0 8px 25px rgba(0, 0, 0, 0.5),
-        0 0 25px rgba(232, 232, 242, 0.3);
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: var(--silver-main);
+    color: var(--bg-dark);
+    box-shadow: 0 10px 25px rgba(232, 232, 242, 0.2);
 }
 
 .play-pause [data-lucide] {
-    width: 28px;
-    height: 28px;
-    color: var(--icon-on-light);
-    stroke-width: 2.2;
+    width: 32px;
+    height: 32px;
 }
 
 .play-pause:hover {
-    transform: translateY(-3px) scale(1.05);
-    box-shadow:
-        0 12px 30px rgba(0, 0, 0, 0.6),
-        0 0 40px rgba(232, 232, 242, 0.5);
-    color: var(--icon-on-light);
-}
-
-.play-pause:hover [data-lucide] {
-    color: var(--icon-on-light);
+    background: var(--silver-light);
+    transform: scale(1.05);
+    box-shadow: 0 15px 35px rgba(255, 255, 255, 0.4);
 }
 
 /* ============================================================
-   17) شريط الصوت (Volume)
-   ============================================================ */
-.volume-control {
-    display: flex;
-    align-items: center;
-    padding: 0 30px 15px;
-    gap: 12px;
-    color: var(--icon-default);
-}
-
-.volume-control > [data-lucide] {
-    width: 18px;
-    height: 18px;
-    color: var(--icon-default);
-    flex-shrink: 0;
-    transition: color var(--transition-base);
-}
-
-.volume-control:hover > [data-lucide] {
-    color: var(--icon-hover);
-}
-
-.volume-slider {
-    flex: 1;
-    height: 8px;
-    background: var(--bg-elevated);
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    position: relative;
-    padding: 8px 0;
-    margin: -8px 0;
-}
-
-.volume-slider-inner {
-    height: 8px;
-    background: var(--bg-elevated);
-    border-radius: var(--radius-pill);
-    position: relative;
-    pointer-events: none;
-}
-
-.volume-progress {
-    height: 100%;
-    width: 70%;
-    background: linear-gradient(90deg, var(--silver-500), var(--silver-300));
-    border-radius: var(--radius-pill);
-    pointer-events: none;
-}
-
-/* ============================================================
-   18) أزرار رفع الملفات (Labels)
-   ============================================================ */
-.file-label,
-.image-label {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-align: center;
-    background: linear-gradient(135deg, var(--bg-input), var(--bg-elevated));
-    color: var(--silver-400);
-    padding: 12px 18px;
-    margin: 0 25px 15px;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    transition: all var(--transition-base);
-    font-weight: 600;
-    border: 1px solid var(--border-subtle);
-    font-size: 13px;
-}
-
-.file-label [data-lucide],
-.image-label [data-lucide] {
-    width: 16px;
-    height: 16px;
-    color: var(--icon-default);
-    transition: color var(--transition-base);
-}
-
-.file-label:hover,
-.image-label:hover {
-    background: linear-gradient(135deg, var(--silver-800), var(--silver-900));
-    color: var(--silver-100);
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
-}
-
-.file-label:hover [data-lucide],
-.image-label:hover [data-lucide] {
-    color: var(--icon-hover);
-}
-
-.file-input,
-.image-input {
-    display: none;
-}
-
-/* ============================================================
-   19) قائمة التشغيل (Playlist)
-   ============================================================ */
-.playlist-section {
-    margin: 0 25px 20px;
-}
-
-.playlist-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.playlist-header > span {
-    font-weight: 700;
-    color: var(--silver-400);
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.playlist-header > span [data-lucide] {
-    width: 16px;
-    height: 16px;
-    color: var(--silver-400);
-}
-
-.playlist-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.playlist-action-btn {
-    background: rgba(20, 20, 28, 0.7);
-    border: 1px solid var(--border-subtle);
-    color: var(--silver-400);
-    padding: 6px 12px;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 600;
-    transition: all var(--transition-base);
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.playlist-action-btn [data-lucide] {
-    width: 13px;
-    height: 13px;
-    color: inherit;
-    transition: color var(--transition-base);
-}
-
-.playlist-action-btn:hover {
-    background: var(--silver-900);
-    border-color: var(--border-strong);
-    color: var(--silver-100);
-}
-
-.playlist-action-btn:hover [data-lucide] {
-    color: var(--silver-100);
-}
-
-.playlist-action-btn.danger {
-    border-color: rgba(255, 80, 80, 0.4);
-    color: var(--icon-danger);
-}
-
-.playlist-action-btn.danger [data-lucide] {
-    color: var(--icon-danger);
-}
-
-.playlist-action-btn.danger:hover {
-    background: rgba(180, 40, 40, 0.5);
-    border-color: #FF5555;
-    color: var(--silver-100);
-}
-
-.playlist-action-btn.danger:hover [data-lucide] {
-    color: var(--silver-100);
-}
-
-.playlist {
-    max-height: 220px;
-    overflow-y: auto;
-    border-radius: var(--radius-md);
-    background: rgba(20, 20, 28, 0.6);
-    border: 1px solid var(--border-subtle);
-}
-
-.playlist-item {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--border-subtle);
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--silver-400);
-    position: relative;
-}
-
-.playlist-item:last-child { border-bottom: none; }
-
-.playlist-item:hover {
-    background: rgba(232, 232, 242, 0.05);
-    color: var(--silver-200);
-}
-
-.playlist-item.active {
-    background: linear-gradient(135deg, var(--silver-900), var(--silver-800));
-    color: var(--silver-100);
-    border-right: 3px solid var(--silver-300);
-}
-
-.playlist-item.dragging {
-    opacity: 0.5;
-    background: rgba(232, 232, 242, 0.15);
-}
-
-.playlist-item.drag-over {
-    border-top: 2px solid var(--silver-300);
-}
-
-.playlist-item .drag-handle {
-    cursor: grab;
-    font-size: 16px;
-    opacity: 0.5;
-    flex-shrink: 0;
-    color: var(--silver-500);
-}
-
-.playlist-item .drag-handle:active {
-    cursor: grabbing;
-}
-
-.playlist-item .song-index {
-    font-size: 11px;
-    color: var(--silver-600);
-    min-width: 22px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-}
-
-.playlist-item .song-name {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13px;
-}
-
-.playlist-item .song-duration {
-    font-size: 11px;
-    color: var(--silver-600);
-    flex-shrink: 0;
-    min-width: 40px;
-    text-align: left;
-    font-variant-numeric: tabular-nums;
-}
-
-.playlist-item .delete-song-btn {
-    background: none;
-    border: none;
-    color: var(--silver-600);
-    cursor: pointer;
-    font-size: 18px;
-    padding: 2px 8px;
-    border-radius: 50%;
-    transition: all var(--transition-fast);
-    flex-shrink: 0;
-    line-height: 1;
-}
-
-.playlist-item .delete-song-btn:hover {
-    background: rgba(255, 80, 80, 0.2);
-    color: var(--icon-danger);
-}
-
-.playlist-empty {
-    text-align: center;
-    padding: 30px;
-    color: var(--silver-600);
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.playlist-empty [data-lucide] {
-    width: 20px;
-    height: 20px;
-    color: var(--silver-600);
-}
-
-/* ============================================================
-   20) قسم SRT / LRC
+   9) قسم الكلمات (SRT / LRC) — السحر هنا! ✨
    ============================================================ */
 .srt-section {
-    margin: 10px 25px 20px;
-    background: rgba(10, 10, 13, 0.5);
-    border-radius: var(--radius-lg);
-    padding: 18px;
-    border: 1px solid var(--border-default);
-    box-shadow: var(--shadow-md);
-}
-
-.srt-section .file-label {
-    margin: 0 0 8px 0;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 25px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    /* منظور 3D */
+    perspective: 1200px; 
+    transform-style: preserve-3d;
 }
 
 .lyrics-stage {
-    text-align: center;
-    padding: 18px 10px;
-    min-height: 130px;
+    min-height: 150px;
     display: flex;
     justify-content: center;
     align-items: center;
-    position: relative;
-}
-
-.dynamic-word {
-    font-size: 38px;
-    font-weight: 700;
-    display: inline-block;
     text-align: center;
-    letter-spacing: 1.5px;
-    color: var(--silver-300);
-    text-shadow:
-        0 0 15px rgba(232, 232, 242, 0.4),
-        0 0 30px rgba(232, 232, 242, 0.2);
-    word-break: break-word;
-    max-width: 95%;
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+/* النص الديناميكي (وضع الكلمة والجملة) */
+.dynamic-word {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 2px;
     line-height: 1.4;
-    will-change: transform, opacity;
+    word-break: break-word;
+    /* إعدادات الألوان المتغيرة */
+    animation: vividColorFlow 3s infinite alternate;
+    text-shadow: 
+        0 0 10px currentColor, 
+        0 0 20px currentColor, 
+        0 0 40px currentColor;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
 }
 
-.dynamic-word [data-lucide] {
-    width: 1em;
-    height: 1em;
-    color: var(--silver-400);
-    margin-left: 8px;
-    vertical-align: -0.15em;
+/* الألوان المتغيرة (Vivid Colors) */
+@keyframes vividColorFlow {
+    0%   { color: #ff2a5e; text-shadow: 0 0 15px #ff2a5e, 0 0 30px #ff2a5e; }
+    20%  { color: #ff7b00; text-shadow: 0 0 15px #ff7b00, 0 0 30px #ff7b00; }
+    40%  { color: #ffea00; text-shadow: 0 0 15px #ffea00, 0 0 30px #ffea00; }
+    60%  { color: #00c8ff; text-shadow: 0 0 15px #00c8ff, 0 0 30px #00c8ff; }
+    80%  { color: #9d4eff; text-shadow: 0 0 15px #9d4eff, 0 0 30px #9d4eff; }
+    100% { color: #ff44cc; text-shadow: 0 0 15px #ff44cc, 0 0 30px #ff44cc; }
 }
 
+/* حركة 3D الملحمية (Epic 3D Motion) للكلمة */
+.dynamic-word.rotate-3d-active {
+    animation: 
+        vividColorFlow 3s infinite alternate,
+        epic3DSlowMotion 20s infinite ease-in-out;
+}
+
+@keyframes epic3DSlowMotion {
+    0%   { transform: rotateY(0deg) rotateX(0deg) translateZ(0); }
+    25%  { transform: rotateY(180deg) rotateX(10deg) translateZ(40px); }
+    50%  { transform: rotateY(360deg) rotateX(0deg) translateZ(0); }
+    75%  { transform: rotateY(180deg) rotateX(-10deg) translateZ(-40px); }
+    100% { transform: rotateY(0deg) rotateX(0deg) translateZ(0); }
+}
+
+/* ============================================================
+   10) وضع المسرح (Stage Mode) — الكلمة السابقة والحالية والتالية
+   ============================================================ */
+.stage-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0; left: 0;
+    transform-style: preserve-3d;
+    visibility: hidden; /* يتم التحكم فيها من JS */
+}
+
+.stage-word {
+    position: absolute;
+    font-weight: 900;
+    white-space: nowrap;
+    transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    pointer-events: none;
+}
+
+/* الكلمة السابقة */
+.stage-word.prev {
+    transform: translateX(120px) translateZ(-50px) rotateY(-45deg) scale(0.7);
+    opacity: 0.3;
+    font-size: 24px;
+    color: var(--silver-dark);
+}
+
+/* الكلمة الحالية (اللي في النص) */
+.stage-word.current {
+    transform: translateZ(0) translateX(0) scale(1);
+    opacity: 1;
+    font-size: 38px;
+    animation: vividColorFlow 3s infinite alternate;
+    z-index: 3;
+    text-shadow: 0 0 15px currentColor;
+}
+
+/* الكلمة التالية */
+.stage-word.next {
+    transform: translateX(-120px) translateZ(-50px) rotateY(45deg) scale(0.7);
+    opacity: 0.3;
+    font-size: 24px;
+    color: var(--silver-dark);
+}
+
+/* ============================================================
+   11) أزرار قسم الكلمات (مسح، وضع، رفع)
+   ============================================================ */
 .srt-actions {
     display: flex;
     justify-content: center;
-    gap: 12px;
-    margin-top: 12px;
-    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.srt-clear-btn,
-.toggle-mode-btn {
-    background: linear-gradient(145deg, var(--bg-elevated), var(--bg-main));
-    border: 1px solid var(--border-strong);
-    color: var(--silver-400);
-    padding: 8px 18px;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    font-weight: 700;
+.srt-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--silver-dark);
+    padding: 8px 16px;
+    border-radius: 20px;
     font-size: 12px;
-    transition: all var(--transition-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
-.srt-clear-btn [data-lucide],
-.toggle-mode-btn [data-lucide] {
+.srt-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--silver-light);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.srt-btn [data-lucide] {
     width: 14px;
     height: 14px;
-    color: inherit;
-    transition: color var(--transition-base);
-}
-
-.srt-clear-btn:hover,
-.toggle-mode-btn:hover {
-    color: var(--silver-100);
-    border-color: var(--border-white);
-    background: var(--silver-900);
-}
-
-.srt-clear-btn:hover [data-lucide],
-.toggle-mode-btn:hover [data-lucide] {
-    color: var(--silver-100);
 }
 
 .srt-status {
     text-align: center;
     font-size: 11px;
-    color: var(--silver-500);
-    margin-top: 10px;
-    background: rgba(0, 0, 0, 0.4);
-    padding: 6px 12px;
-    border-radius: var(--radius-pill);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
-
-.srt-status [data-lucide] {
-    width: 13px;
-    height: 13px;
-    color: var(--silver-500);
+    color: var(--silver-dark);
+    background: rgba(0,0,0,0.5);
+    padding: 6px;
+    border-radius: 10px;
 }
 
 /* ============================================================
-   21) ملاحظة المطور (Developer Note)
+   12) أزرار رفع الملفات (Labels)
    ============================================================ */
-.developer-note {
-    text-align: center;
-    margin-top: 15px;
-    font-size: 10px;
-    color: var(--silver-500);
-    background: rgba(0, 0, 0, 0.4);
-    border-radius: var(--radius-pill);
-    padding: 8px 12px;
+.file-label {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    color: var(--silver-dark);
+    padding: 12px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
 }
 
-.developer-note [data-lucide] {
-    width: 12px;
-    height: 12px;
-    color: var(--silver-500);
+.file-label:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--silver-light);
+    border-color: var(--silver-main);
+}
+
+.file-input, .image-input {
+    display: none;
 }
 
 /* ============================================================
-   22) اللوحة المتقدمة (Advanced Section)
+   13) قائمة التشغيل (Playlist)
    ============================================================ */
-.advanced-section {
-    flex: 1;
-    min-width: 500px;
-    transition: all var(--transition-slow);
+.playlist-section {
+    background: rgba(0,0,0,0.2);
+    border-radius: 20px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.advanced-section.hidden-panel {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(40px);
-    max-height: 0;
-    overflow: hidden;
-    margin: 0;
-}
-
-@media (max-width: 1100px) {
-    .main-container { flex-direction: column; }
-    .player-section,
-    .advanced-section { min-width: 100%; }
-}
-
-.advanced-controls {
-    background: rgba(15, 15, 20, 0.8);
-    border-radius: var(--radius-xl);
-    padding: 24px;
-    border: 1px solid var(--border-subtle);
-    height: 100%;
-    overflow-y: auto;
-}
-
-.advanced-controls > h3 {
-    text-align: center;
-    color: var(--silver-300);
-    margin-bottom: 20px;
-    font-size: 20px;
+.playlist-header {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-}
-
-.advanced-controls > h3 [data-lucide] {
-    width: 22px;
-    height: 22px;
-    color: var(--silver-300);
-}
-
-/* ============================================================
-   23) أقسام التحكم المشتركة
-   ============================================================ */
-.palace-effect-controls,
-.audio-enhancement-controls,
-.analysis-panel,
-.advanced-settings,
-.stereo-widener-controls,
-.balance-controls,
-.haas-controls {
-    background: rgba(20, 20, 28, 0.6);
-    padding: 16px;
-    border-radius: var(--radius-md);
-    margin: 12px 0;
-    border: 1px solid var(--border-subtle);
-}
-
-.palace-effect-controls h4,
-.stereo-widener-controls h4,
-.balance-controls h4,
-.haas-controls h4,
-.audio-enhancement-controls h4,
-.analysis-panel h4,
-.advanced-settings h5 {
-    color: var(--silver-300);
-    font-size: 15px;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--silver-dark);
     margin-bottom: 10px;
+}
+
+.playlist {
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* شريط التمرير المخصص */
+.playlist::-webkit-scrollbar { width: 5px; }
+.playlist::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+.playlist-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 13px;
+    color: var(--silver-dark);
 }
 
-.palace-effect-controls h4 [data-lucide],
-.stereo-widener-controls h4 [data-lucide],
-.balance-controls h4 [data-lucide],
-.haas-controls h4 [data-lucide],
-.analysis-panel h4 [data-lucide] {
-    width: 18px;
-    height: 18px;
-    color: var(--silver-400);
+.playlist-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--silver-main);
+}
+
+.playlist-item.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--silver-light);
+    border-right: 3px solid var(--silver-light);
+}
+
+.playlist-item .delete-song-btn {
+    background: none; border: none;
+    color: rgba(255, 100, 100, 0.5);
+    margin-right: auto;
+    cursor: pointer;
+    font-size: 18px;
+    transition: var(--transition);
+}
+
+.playlist-item .delete-song-btn:hover {
+    color: var(--danger);
 }
 
 /* ============================================================
-   24) الشرائط (Sliders) — كلها بنفس الستايل
+   14) اللوحة المتقدمة (Advanced Settings)
    ============================================================ */
-.palace-slider,
-.enhancement-slider,
-.advanced-settings input[type="range"] {
-    width: 100%;
-    height: 8px;
-    background: linear-gradient(90deg, var(--silver-500), var(--silver-300));
-    border-radius: var(--radius-pill);
-    -webkit-appearance: none;
-    appearance: none;
-    outline: none;
-    cursor: pointer;
+.advanced-panel {
+    display: none; /* يتم التحكم بها من JS */
+    flex-direction: column;
+    gap: 15px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 20px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 10px;
 }
 
-.palace-slider::-webkit-slider-thumb,
-.enhancement-slider::-webkit-slider-thumb,
-.advanced-settings input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--silver-100);
-    border: 2px solid var(--silver-900);
-    box-shadow: 0 0 10px rgba(232, 232, 242, 0.5);
-    cursor: pointer;
-    transition: transform var(--transition-fast);
-}
-
-.palace-slider::-webkit-slider-thumb:hover,
-.enhancement-slider::-webkit-slider-thumb:hover,
-.advanced-settings input[type="range"]::-webkit-slider-thumb:hover {
-    transform: scale(1.15);
-}
-
-.palace-slider::-moz-range-thumb,
-.enhancement-slider::-moz-range-thumb,
-.advanced-settings input[type="range"]::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--silver-100);
-    border: 2px solid var(--silver-900);
-    cursor: pointer;
-}
-
-/* ============================================================
-   25) الأزرار الفضي (Palace Buttons)
-   ============================================================ */
-.palace-btn {
-    background: linear-gradient(145deg, var(--bg-elevated), var(--bg-main));
-    border: 1px solid var(--border-strong);
-    color: var(--silver-400);
-    padding: 8px 18px;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    font-weight: 600;
+.control-group label {
+    display: flex;
+    justify-content: space-between;
     font-size: 12px;
-    transition: all var(--transition-base);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    color: var(--silver-dark);
+    margin-bottom: 8px;
 }
 
-.palace-btn [data-lucide] {
-    width: 14px;
-    height: 14px;
-    color: inherit;
-    transition: color var(--transition-base);
+.control-group input[type="range"] {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    -webkit-appearance: none;
+    outline: none;
 }
 
-.palace-btn:hover {
-    background: linear-gradient(145deg, var(--silver-800), var(--silver-900));
-    border-color: var(--border-white);
-    color: var(--silver-100);
-    transform: translateY(-2px);
-    box-shadow: var(--glow-soft);
-}
-
-.palace-btn:hover [data-lucide] {
-    color: var(--silver-100);
-}
-
-/* زر Haas Preset (مميز قليلًا) */
-.haas-preset {
-    font-size: 11px !important;
-}
-
-.haas-inv-btn {
-    font-size: 10px !important;
-    padding: 3px 10px !important;
-}
-
-/* ============================================================
-   26) منطقة Haas (تفاصيل)
-   ============================================================ */
-.haas-controls > div[style*="background:rgba(232,232,242,0.05)"] {
-    transition: background var(--transition-base);
-}
-
-.haas-controls > div[style*="background:rgba(232,232,242,0.05)"]:hover {
-    background: rgba(232, 232, 242, 0.08) !important;
-}
-
-/* ============================================================
-   27) المعادل الرسومي (Graphic EQ)
-   ============================================================ */
-.eq-container.graphic-eq {
-    background: linear-gradient(165deg, rgba(28, 28, 40, 0.85) 0%, rgba(12, 12, 20, 0.95) 100%);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
-    padding: 22px 20px 20px;
-    margin: 14px 0;
-    box-shadow: var(--shadow-md), 0 0 30px rgba(180, 180, 220, 0.1);
-    transition: box-shadow var(--transition-slow), border-color var(--transition-base);
-}
-
-.eq-container.graphic-eq:hover {
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-lg), 0 0 45px rgba(200, 200, 240, 0.2);
-}
-
-.eq-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.eq-header h4 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--silver-200);
-    text-shadow: 0 0 15px rgba(220, 220, 255, 0.6);
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.eq-header h4 [data-lucide] {
-    width: 18px;
-    height: 18px;
-    color: var(--silver-300);
-}
-
-.eq-reset-btn {
-    width: 36px;
-    height: 36px;
+.control-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: var(--silver-main);
     border-radius: 50%;
-    background: rgba(232, 232, 242, 0.06);
-    border: 1px solid var(--border-strong);
-    color: var(--silver-400);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-slow);
+    box-shadow: 0 0 10px var(--accent-glow);
+    transition: var(--transition);
 }
 
-.eq-reset-btn [data-lucide] {
-    width: 18px;
-    height: 18px;
-    color: inherit;
-    transition: color var(--transition-base);
-}
-
-.eq-reset-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: var(--silver-100);
-    color: var(--silver-100);
-    box-shadow: var(--glow-medium);
-    transform: rotate(180deg);
-}
-
-.eq-reset-btn:hover [data-lucide] {
-    color: var(--silver-100);
-}
-
-.eq-reset-btn:active {
-    transform: rotate(360deg) scale(0.9);
+.control-group input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
 }
 
 /* ============================================================
-   28) منطقة رسم الـ EQ
-   ============================================================ */
-.graphic-eq-wrapper {
-    position: relative;
-    width: 100%;
-    background: #08080F;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-subtle);
-    overflow: hidden;
-    margin-bottom: 18px;
-    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
-    touch-action: none;
-    transition: border-color var(--transition-base);
-}
-
-.graphic-eq-wrapper:hover {
-    border-color: var(--border-default);
-}
-
-#graphicEqCanvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    cursor: pointer;
-    background: radial-gradient(ellipse at center, #1A1A26 0%, #07070F 100%);
-}
-
-.eq-value-tooltip {
-    position: absolute;
-    background: rgba(18, 18, 28, 0.95);
-    color: var(--silver-100);
-    padding: 5px 14px;
-    border-radius: var(--radius-pill);
-    font-size: 11px;
-    font-weight: 700;
-    pointer-events: none;
-    transform: translate(-50%, -135%);
-    border: 1px solid var(--silver-300);
-    box-shadow: var(--shadow-md), 0 0 20px rgba(232, 232, 242, 0.3);
-    white-space: nowrap;
-    z-index: 20;
-}
-
-.eq-grid-labels {
-    display: flex;
-    justify-content: space-between;
-    padding: 6px 14px 8px;
-    font-size: 10px;
-    color: var(--silver-500);
-    letter-spacing: 0.5px;
-    font-weight: 500;
-}
-
-/* ============================================================
-   29) أزرار Presets الـ EQ
-   ============================================================ */
-.preset-buttons {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 6px;
-}
-
-.preset-btn {
-    background: rgba(32, 32, 44, 0.6);
-    border: 1px solid var(--border-subtle);
-    color: var(--silver-400);
-    padding: 8px 18px;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    transition: all var(--transition-base);
-}
-
-.preset-btn:hover {
-    background: rgba(65, 65, 90, 0.8);
-    border-color: var(--border-strong);
-    color: var(--silver-100);
-    transform: translateY(-2px);
-}
-
-.preset-btn.active {
-    background: linear-gradient(140deg, var(--silver-300), var(--silver-100));
-    color: var(--icon-on-light);
-    border-color: var(--silver-100);
-    font-weight: 700;
-    box-shadow: var(--glow-medium), var(--shadow-md);
-}
-
-/* ============================================================
-   30) طيف الترددات
-   ============================================================ */
-.spectrum-display {
-    width: 100%;
-    height: 150px;
-    background: var(--bg-main);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-default);
-    overflow: hidden;
-}
-
-#spectrumCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-/* ============================================================
-   31) الإعدادات المتقدمة
-   ============================================================ */
-.advanced-settings > div {
-    margin-bottom: 12px;
-}
-
-.advanced-settings > div > span {
-    font-size: 11px;
-    color: var(--silver-300);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    background: rgba(232, 232, 242, 0.1);
-    padding: 2px 8px;
-    border-radius: 6px;
-    margin-right: 8px;
-}
-
-/* ============================================================
-   32) وضع توفير الطاقة (Power Save Mode)
-   ============================================================ */
-body.power-save-mode {
-    background: var(--bg-main);
-}
-
-body.power-save-mode .stars-background,
-body.power-save-mode .light-effects,
-body.power-save-mode .visualizer-container,
-body.power-save-mode .spectrum-display {
-    display: none !important;
-}
-
-body.power-save-mode .music-player {
-    background: linear-gradient(145deg, var(--bg-main), var(--bg-surface));
-    box-shadow: var(--shadow-md), 0 0 5px rgba(232, 232, 242, 0.15);
-    border: 1px solid var(--border-subtle);
-}
-
-body.power-save-mode .player-header {
-    background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--silver-900) 100%);
-}
-
-body.power-save-mode .eq-container.graphic-eq {
-    background: var(--bg-surface);
-    border-color: var(--border-subtle);
-    box-shadow: none;
-}
-
-body.power-save-mode .graphic-eq-wrapper {
-    border-color: var(--border-subtle);
-    box-shadow: none;
-}
-
-body.power-save-mode .preset-btn {
-    background: var(--bg-input);
-    border-color: var(--border-subtle);
-    box-shadow: none;
-}
-
-body.power-save-mode .preset-btn.active {
-    background: var(--silver-900);
-    color: var(--silver-200);
-    box-shadow: 0 0 10px rgba(232, 232, 242, 0.2);
-}
-
-/* ============================================================
-   33) طبقة السحب والإفلات (Drop Overlay)
-   ============================================================ */
-.drop-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(10, 10, 13, 0.7);
-    z-index: 999;
-    justify-content: center;
-    align-items: center;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    pointer-events: none;
-}
-
-.drop-overlay.show { display: flex; }
-
-.drop-message {
-    background: linear-gradient(145deg, var(--bg-elevated), var(--silver-900));
-    border: 2px dashed var(--silver-300);
-    border-radius: var(--radius-xl);
-    padding: 35px 50px;
-    font-size: 22px;
-    color: var(--silver-300);
-    text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-    box-shadow: 0 0 60px rgba(232, 232, 242, 0.3);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.drop-message [data-lucide] {
-    width: 32px;
-    height: 32px;
-    color: var(--silver-300);
-}
-
-/* ============================================================
-   34) طبقة التحميل (Loading Overlay)
-   ============================================================ */
-.loading-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    z-index: 1000;
-    justify-content: center;
-    align-items: center;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-}
-
-.loading-spinner {
-    width: 50px;
-    height: 50px;
-    border: 5px solid rgba(232, 232, 242, 0.15);
-    border-top: 5px solid var(--silver-300);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    0%   { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-/* ============================================================
-   35) الإشعار (Toast)
+   15) تأثيرات إضافية (Toasts, Modals)
    ============================================================ */
 .toast {
     position: fixed;
-    bottom: 80px;
+    bottom: 30px;
     left: 50%;
     transform: translateX(-50%);
     background: var(--bg-elevated);
-    color: var(--silver-300);
-    padding: 10px 20px;
-    border-radius: var(--radius-pill);
+    color: var(--silver-light);
+    padding: 12px 25px;
+    border-radius: 30px;
     font-size: 13px;
-    z-index: 2000;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-md);
-    animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
-    pointer-events: none;
+    font-weight: bold;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 10px var(--accent-glow);
+    border: 1px solid rgba(255,255,255,0.1);
+    z-index: 1000;
+    animation: slideUp 0.3s ease, fadeOut 0.3s ease 2.5s forwards;
 }
 
-@keyframes toastIn {
+@keyframes slideUp {
     from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
-@keyframes toastOut {
-    from { opacity: 1; }
-    to   { opacity: 0; transform: translateX(-50%) translateY(-20px); }
-}
-
-/* ============================================================
-   36) Responsive — الموبايل
-   ============================================================ */
-@media (max-width: 480px) {
-    body { padding: 10px; padding-top: 65px; }
-
-    .music-player { border-radius: var(--radius-lg); }
-    .player-header h1 { font-size: 18px; }
-    .album-art-container { width: 160px; height: 160px; margin: 18px auto; }
-    .song-title { font-size: 18px; }
-    .controls { gap: 10px; padding: 12px; }
-    .control-btn { width: 42px; height: 42px; }
-    .control-btn [data-lucide] { width: 18px; height: 18px; }
-    .play-pause { width: 58px; height: 58px; }
-    .play-pause [data-lucide] { width: 24px; height: 24px; }
-    .progress-area { padding: 0 16px; }
-    .waveform-container { height: 50px; }
-    .dynamic-word { font-size: 28px; }
-    .playlist-item { padding: 8px 10px; }
-    .file-label, .image-label { font-size: 12px; padding: 10px 14px; margin: 0 16px 12px; }
-    .playlist-section, .srt-section { margin: 0 16px 16px; }
-}
-
-/* ============================================================
-   37) Accessibility — دعم لوحة المفاتيح
-   ============================================================ */
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-.file-label:focus-visible {
-    outline: 2px solid var(--silver-300);
-    outline-offset: 3px;
-}
-
-/* ============================================================
-   38) Reduced Motion — احترام إعدادات المستخدم
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
+@keyframes fadeOut {
+    to { opacity: 0; transform: translateX(-50%) translateY(-20px); }
 }
