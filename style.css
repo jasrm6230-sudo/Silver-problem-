@@ -1366,3 +1366,60 @@ body.power-save-mode .player-header {
     .album-art-container.rotating { animation: none; }
     .dynamic-word { animation: none; }
 }
+/* ============================================================
+   الإصلاحات النهائية: الموجة، الخط الإنجليزي، وأرقام المعادل
+   ============================================================ */
+
+/* 1. إصلاح الموجة (منع المتصفح من قلبها في اللغة العربية) */
+.waveform-container, 
+#waveformCanvas {
+    direction: ltr !important;
+    transform: none !important;
+}
+
+/* 2. تكبير خط اللغة الإنجليزية 10px (لكل النصوص) */
+html[lang="en"] .player-header h1 { font-size: 36px !important; } /* 26 + 10 */
+html[lang="en"] .player-header p { font-size: 24px !important; } /* 14 + 10 */
+html[lang="en"] .song-title { font-size: 34px !important; } /* 24 + 10 */
+html[lang="en"] .song-artist { font-size: 25px !important; } /* 15 + 10 */
+html[lang="en"] .dynamic-word { font-size: 48px !important; } /* 38 + 10 */
+html[lang="en"] .stage-word.current { font-size: 50px !important; } /* 40 + 10 */
+html[lang="en"] .stage-word.prev, 
+html[lang="en"] .stage-word.next { font-size: 34px !important; } /* 24 + 10 */
+html[lang="en"] .file-label, 
+html[lang="en"] .image-label { font-size: 23px !important; } /* 13 + 10 */
+html[lang="en"] .playlist-item { font-size: 24px !important; } /* 14 + 10 */
+html[lang="en"] .srt-clear-btn, 
+html[lang="en"] .toggle-mode-btn { font-size: 22px !important; } /* 12 + 10 */
+html[lang="en"] .srt-status { font-size: 21px !important; } /* 11 + 10 */
+html[lang="en"] .dropdown-item { font-size: 24px !important; } /* 14 + 10 */
+html[lang="en"] .advanced-controls h3 { font-size: 32px !important; } /* 22 + 10 */
+html[lang="en"] .palace-effect-controls h4,
+html[lang="en"] .stereo-widener-controls h4,
+html[lang="en"] .balance-controls h4,
+html[lang="en"] .haas-controls h4,
+html[lang="en"] .audio-enhancement-controls h4 { font-size: 26px !important; } /* 16 + 10 */
+html[lang="en"] .control-group label { font-size: 22px !important; } /* 12 + 10 */
+html[lang="en"] .preset-btn { font-size: 22px !important; } /* 12 + 10 */
+html[lang="en"] .palace-btn { font-size: 22px !important; } /* 12 + 10 */
+html[lang="en"] .shortcut-item, 
+html[lang="en"] .info-item { font-size: 23px !important; } /* 13 + 10 */
+html[lang="en"] .info-section-title { font-size: 28px !important; } /* 18 + 10 */
+
+/* 3. إصلاح تداخل أرقام المعادل (توسيط الأرقام فوق النقاط بالظبط) */
+.eq-grid-labels {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 25px 0 25px; /* تعديل المسافة لتطابق حواف الرسم */
+    font-size: 10px;
+    color: var(--silver-dark);
+    font-variant-numeric: tabular-nums;
+}
+
+.eq-grid-labels span {
+    display: inline-block;
+    width: 30px; 
+    text-align: center; 
+    margin-left: -15px;
+    margin-right: -15px;
+}
