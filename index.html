@@ -4,14 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0A0A0D">
-    <title>المشغل الفضي الفاخر — Media Session + إيماءات + قائمة متكاملة</title>
+    <title data-i18n="app_title">المشغل الفضي الفاخر</title>
+    
+    <!-- الخط الإنجليزي الفاخر -->
+    <link href="https://fonts.googleapis.com/css2?family=Bilbo+Swash+Caps&display=swap" rel="stylesheet">
+    
+    <!-- ملف التصميم -->
     <link rel="stylesheet" href="style.css">
     
-    <!-- مكتبة Lucide للأيقونات الاحترافية -->
+    <!-- مكتبة الأيقونات الاحترافية Lucide -->
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     
     <style>
-        /* تنسيق أيقونات Lucide - للتوافق مع تصميمك الحالي */
+        /* تنسيق أيقونات Lucide داخل الصفحة */
         [data-lucide] {
             width: 1em;
             height: 1em;
@@ -33,6 +38,19 @@
     </style>
 </head>
 <body>
+
+    <!-- ==================== واجهة اختيار اللغة ==================== -->
+    <div class="lang-overlay" id="langOverlay">
+        <div class="lang-box">
+            <h2 data-i18n="lang_select">اختر لغة الموقع</h2>
+            <div class="lang-buttons">
+                <button onclick="setLanguage('ar')" data-i18n="lang_ar">العربية</button>
+                <button onclick="setLanguage('en')" data-i18n="lang_en">English</button>
+                <button onclick="setLanguage('ru')" data-i18n="lang_ru">Русский</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== الخلفيات ==================== -->
     <div class="stars-background" id="starsBackground"></div>
     <div class="light-effects">
@@ -155,8 +173,8 @@
             <div class="music-player" id="musicPlayerContainer">
 
                 <div class="player-header">
-                    <h1>المشغل الفضي الفاخر</h1>
-                    <p>Media Session | إيماءات | قائمة متكاملة</p>
+                    <h1 data-i18n="app_title">المشغل الفضي الفاخر</h1>
+                    <p data-i18n="app_subtitle">Media Session | إيماءات | قائمة متكاملة</p>
                 </div>
 
                 <!-- غلاف الألبوم -->
@@ -172,8 +190,8 @@
 
                 <!-- معلومات الأغنية -->
                 <div class="song-info">
-                    <h2 class="song-title" id="songTitle"><i data-lucide="music"></i> أضف موسيقى</h2>
-                    <p class="song-artist" id="songArtist">فنان فضي</p>
+                    <h2 class="song-title" id="songTitle"><i data-lucide="music"></i> <span data-i18n="add_music">أضف موسيقى</span></h2>
+                    <p class="song-artist" id="songArtist" data-i18n="artist_default">فنان فضي</p>
                 </div>
 
                 <!-- المُصوِّر -->
@@ -213,14 +231,14 @@
                 </div>
 
                 <!-- رفع الملفات -->
-                <label for="fileInput" class="file-label"><i data-lucide="folder-open"></i> اختر ملفات الموسيقى</label>
+                <label for="fileInput" class="file-label"><i data-lucide="folder-open"></i> <span data-i18n="add_files">اختر ملفات الموسيقى</span></label>
                 <input type="file" id="fileInput" class="file-input"
                        accept="audio/*,.mp3,.wav,.ogg,.aac,.flac,.m4a" multiple>
 
                 <!-- قائمة التشغيل -->
                 <div class="playlist-section">
                     <div class="playlist-header">
-                        <span><i data-lucide="list-music"></i> قائمة التشغيل (<span id="playlistCount">0</span>)</span>
+                        <span><i data-lucide="list-music"></i> <span data-i18n="playlist">قائمة التشغيل</span> (<span id="playlistCount">0</span>)</span>
                         <div class="playlist-actions">
                             <button class="playlist-action-btn" id="exportPlaylistBtn"><i data-lucide="save"></i> تصدير</button>
                             <button class="playlist-action-btn" id="importPlaylistBtn"><i data-lucide="download"></i> استيراد</button>
@@ -229,17 +247,17 @@
                         </div>
                     </div>
                     <div class="playlist" id="playlist">
-                        <div class="playlist-empty"><i data-lucide="music"></i> لا توجد أغانٍ - أضف ملفات موسيقية</div>
+                        <div class="playlist-empty"><i data-lucide="music"></i> <span data-i18n="no_songs">لا توجد أغانٍ - أضف ملفات موسيقية</span></div>
                     </div>
                 </div>
 
                 <!-- قسم SRT / LRC -->
                 <div class="srt-section">
-                    <label for="srtInput" class="file-label" style="margin:0 0 6px 0;"><i data-lucide="sparkles"></i> رفع SRT أو LRC (كلمات متزامنة)</label>
+                    <label for="srtInput" class="file-label" style="margin:0 0 6px 0;"><i data-lucide="sparkles"></i> <span data-i18n="lyrics_upload">رفع SRT أو LRC (كلمات متزامنة)</span></label>
                     <input type="file" id="srtInput" class="file-input" accept=".srt,.lrc,.txt">
 
                     <div class="lyrics-stage" id="lyricsStage">
-                        <div id="lyricsWord" class="dynamic-word"><i data-lucide="mic"></i> ارفع SRT/LRC</div>
+                        <div id="lyricsWord" class="dynamic-word"><i data-lucide="mic"></i> <span data-i18n="lyrics_ready">ارفع SRT/LRC</span></div>
                         <div id="stageContainer" class="stage-container">
                             <div id="prevWord" class="stage-word prev"></div>
                             <div id="currentWord" class="stage-word current"></div>
@@ -248,8 +266,8 @@
                     </div>
 
                     <div class="srt-actions">
-                        <button id="clearSrtBtn" class="srt-clear-btn"><i data-lucide="trash-2"></i> مسح الترجمة</button>
-                        <button id="toggleModeBtn" class="toggle-mode-btn"><i data-lucide="repeat"></i> وضع: كلمة</button>
+                        <button id="clearSrtBtn" class="srt-clear-btn"><i data-lucide="trash-2"></i> <span data-i18n="clear_lyrics">مسح الترجمة</span></button>
+                        <button id="toggleModeBtn" class="toggle-mode-btn"><i data-lucide="repeat"></i> <span data-i18n="mode_word">وضع: كلمة</span></button>
                     </div>
                     <div class="srt-status" id="srtStatusMsg"><i data-lucide="zap"></i> يدعم SRT و LRC | الوضع: كلمة</div>
                 </div>
@@ -263,7 +281,7 @@
         <!-- ========== اللوحة المتقدمة ========== -->
         <div class="advanced-section" id="advancedSection">
             <div class="advanced-controls">
-                <h3><i data-lucide="sliders"></i> التحكم الصوتي المتقدم</h3>
+                <h3><i data-lucide="sliders"></i> <span data-i18n="settings">التحكم الصوتي المتقدم</span></h3>
 
                 <!-- معالج القصر -->
                 <div class="palace-effect-controls" id="palaceEffectControls" style="display:none;">
@@ -453,15 +471,12 @@
         </div>
     </div>
 
+    <!-- ==================== السكريبتات ==================== -->
     <script src="audio-engine.js"></script>
-<script src="script.js"></script>
-<script>
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
-</script>
+    <script src="translations.js"></script>
+    <script src="script.js"></script>
     
-    <!-- تهيئة الأيقونات -->
+    <!-- تهيئة أيقونات Lucide -->
     <script>
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
