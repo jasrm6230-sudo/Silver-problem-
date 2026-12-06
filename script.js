@@ -1,21 +1,20 @@
 /* ============================================================
-   Silver Player — UI Controller (v1.0)
-   يستخدم SilverAudioEngine من audio-engine.js
+   Silver Player — UI Controller (v5.0 - Full Complete Version)
    ============================================================ */
 
 (function () {
     'use strict';
-    // ============ إضافة نظام اللغات ============
+
+    // ============ (0) نظام اللغات ============
     window.setLanguage = function(lang) {
-        localStorage.setItem('silver_player_lang', lang);
-        
+        // حفظ اللغة الحالية للجلسة فقط (لتغيير اتجاه الصفحة والخطوط)
         document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
         document.documentElement.lang = lang;
 
         document.querySelectorAll('[data-i18n]').forEach(element => {
             const key = element.getAttribute('data-i18n');
             if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) {
-                // الحفاظ على الأيقونات: نغير النص فقط
+                // الحفاظ على الأيقونات: نغير النص فقط ونترك عناصر HTML كما هي
                 if (element.children.length > 0) {
                     for (let i = element.childNodes.length - 1; i >= 0; i--) {
                         if (element.childNodes[i].nodeType === Node.TEXT_NODE && element.childNodes[i].textContent.trim() !== '') {
@@ -29,19 +28,20 @@
             }
         });
 
+        // إخفاء شاشة اختيار اللغة
         const overlay = document.getElementById('langOverlay');
         if (overlay) overlay.classList.add('hidden');
         
+        // إعادة تهيئة الأيقونات بعد تغيير النصوص
         if (typeof lucide !== 'undefined') lucide.createIcons();
     };
-    // =========================================
 
+    // ============ (1) الحالة العامة ============
     if (typeof SilverAudioEngine === 'undefined') {
         console.error('SilverAudioEngine مش محمّل. تأكد من ترتيب الملفات في HTML.');
         return;
     }
 
-    // ============ (1) الحالة العامة ============
     const audio = new Audio();
     const engine = new SilverAudioEngine();
 
@@ -77,7 +77,7 @@
     let wordTimeline = [];
     let rawLyricsContent = null;
     let rawLyricsFileName = null;
-    let currentMode = 'word';
+    let currentMode = 'word'; // word | sentence | stage
     let lastStageIndex = -1;
     let stageTransitionTimeout = null;
     let _lastWordIdx = -1;
@@ -2200,7 +2200,7 @@
     }
 
     // ============ (28) التهيئة ============
-        function init() {
+    function init() {
         switchUIMode();
         enableSlow3D(false);
 
@@ -2234,15 +2234,12 @@
         // ربط onStateChange بالحفظ التلقائي
         engine.onStateChange(() => scheduleSave());
 
-        // 👇 تفعيل اللغة المحفوظة أو إظهار شاشة الاختيار (لازم تكون جوه init) 👇
-        const savedLang = localStorage.getItem('silver_player_lang');
-        if (savedLang && typeof translations !== 'undefined') {
-            window.setLanguage(savedLang);
-        } else {
-            const overlay = document.getElementById('langOverlay');
-            if (overlay) overlay.classList.remove('hidden');
+        // 🌟 إظهار شاشة اختيار اللغة في كل مرة يدخل فيها المستخدم (بناءً على طلبك)
+        const overlay = document.getElementById('langOverlay');
+        if (overlay) {
+            overlay.classList.remove('hidden');
         }
-    } // 👈 القوس بتاع دالة init
+    }
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
