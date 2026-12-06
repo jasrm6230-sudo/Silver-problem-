@@ -1,5 +1,5 @@
 /* ============================================================
-   Silver Player — UI Controller (v6.0 - The Absolute Full Version)
+   Silver Player — UI Controller (v7.1 - Final Complete Fix)
    ============================================================ */
 
 (function () {
@@ -7,9 +7,9 @@
 
     // ============ (0) نظام اللغات ============
     window.setLanguage = function(lang) {
-        // حفظ اللغة للجلسة الحالية
         window.currentLang = lang;
-        document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+        
+        // إصلاح: نغير فقط لغة الصفحة (لتطبيق الخط)، لكن لا نغير اتجاه الصفحة (dir) للحفاظ على التصميم
         document.documentElement.lang = lang;
 
         const t = translations[lang];
@@ -32,7 +32,7 @@
             }
         });
 
-        // 2. ترجمة إجبارية لعناصر لم يكن بها data-i18n في الـ HTML
+        // 2. ترجمة إجبارية لعناصر لم يكن بها data-i18n
         const forceTranslate = {
             '.palace-effect-controls h4': t.palace_title,
             '.stereo-widener-controls h4': t.widener_title,
@@ -77,13 +77,13 @@
 
     // ============ (1) الحالة العامة ============
     if (typeof SilverAudioEngine === 'undefined') {
-        console.error('SilverAudioEngine مش محمّل. تأكد من ترتيب الملفات في HTML.');
+        console.error('SilverAudioEngine مش محمّل.');
         return;
     }
 
     const audio = new Audio();
     const engine = new SilverAudioEngine();
-    window.currentLang = 'ar'; // اللغة الافتراضية
+    window.currentLang = 'ar';
     const t = (key) => translations[window.currentLang][key] || key;
 
     let songs = [];
@@ -224,7 +224,7 @@
         try {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: song.title || 'Unknown',
-                artist: song.artist || 'Silver Artist',
+                artist: song.artist || t('artist_default'),
                 album: 'Silver Player',
                 artwork: song.cover ? [{ src: song.cover, sizes: '200x200', type: 'image/png' }] : []
             });
@@ -1342,12 +1342,11 @@
         const labelsContainer = document.querySelector('.eq-grid-labels');
         if (labelsContainer) {
             labelsContainer.innerHTML = '';
-            const labels = ['32', '50', '80', '125', '200', '315', '500', '800', '1.2k', '2k', '3.15k', '5k', '8k', '10k', '12.5k', '16k', '18k', '20k'];
-            
-            // 👇 حل مشكلة تداخل الأرقام: عرض الأرقام الزوجية فقط (0, 2, 4...) 👇
-            labels.forEach((lbl, index) => {
+            // إصلاح: عرض 9 أرقام فقط بدلاً من 18 (كل تردد وترددين)
+            const labels = ['32', '80', '200', '500', '1.2k', '3.15k', '8k', '12.5k', '20k'];
+            labels.forEach(lbl => {
                 const span = document.createElement('span');
-                span.textContent = (index % 2 === 0) ? lbl : ''; 
+                span.textContent = lbl;
                 labelsContainer.appendChild(span);
             });
         }
@@ -1717,7 +1716,7 @@
     }
 
     // ============ (20) حفظ واستعادة الإعدادات ============
-    const SETTINGS_KEY = 'silverPlayerSettings_v6';
+    const SETTINGS_KEY = 'silverPlayerSettings_v7';
 
     function saveSettings() {
         try {
@@ -1726,7 +1725,7 @@
     }
 
     function loadSettings() {
-        const saved = localStorage.getItem(SETTINGS_KEY) || localStorage.getItem('silverPlayerSettings_v5');
+        const saved = localStorage.getItem(SETTINGS_KEY) || localStorage.getItem('silverPlayerSettings_v6');
         if (!saved) return;
         try {
             const data = JSON.parse(saved);
@@ -1792,7 +1791,155 @@
         }
     }
 
-    // ============ (21) حلقات الرسم البصري ============
+    // ============ (21) شرائط التحكم الأصلية ============
+    $('reverb').oninput = e => {
+        const val = parseFloat(e.target.value) / 100;
+        $('reverbValue').textContent = e.target.value + '%';
+        engine.setReverb(val);
+        scheduleSave();
+    };
+
+    $('playbackSpeed').oninput = e => {
+        const rate = e.target.value / 100;
+        audio.playbackRate = rate;
+        engine.setPlaybackRate(rate, audio);
+        $('speedValue').textContent = e.target.value + '%';
+    };
+
+    $('volumeEnhancementSlider').oninput = e => {
+        const val = e.target.value / 100;
+        $('volumeValue').textContent = e.target.value + '%';
+        engine.setVolumeEnhance(val);
+        scheduleSave();
+    };
+
+    $('boostEnhancementSlider').oninput = e => {
+        const level = 1 + 2 * (e.target.value / 100);
+        $('boostIndicator').textContent = 'x' + level.toFixed(1);
+        engine.setBoost(level);
+        const active = level > 1.1;
+        boostChip.classList.toggle('active-chip', active);
+        engine.setBoostActive(active);
+        scheduleSave();
+    };
+
+    $('bassEnhancementSlider').oninput = e => {
+        const percent = parseInt(e.target.value, 10);
+        const db = (percent / 100) * 24;
+        const eq = engine.getEQValues();
+        eq[0] = db;
+        engine.setEQ(eq);
+        $('bassValue').textContent = percent + '%';
+        updateBassWarning(percent);
+        updateEqPoints();
+        drawEqCanvas();
+        scheduleSave();
+    };
+
+    // ============ (22) اختصارات ============
+    document.addEventListener('keydown', e => {
+        const tag = (e.target.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        switch (e.key) {
+            case ' ': e.preventDefault(); playPauseBtn.click(); break;
+            case 'ArrowRight': nextBtn.click(); break;
+            case 'ArrowLeft': prevBtn.click(); break;
+            case 'ArrowUp':
+                audio.volume = Math.min(1, audio.volume + 0.05);
+                volumeProgress.style.width = (100 * audio.volume) + '%';
+                engine.setVolumeEnhance(audio.volume);
+                break;
+            case 'ArrowDown':
+                audio.volume = Math.max(0, audio.volume - 0.05);
+                volumeProgress.style.width = (100 * audio.volume) + '%';
+                engine.setVolumeEnhance(audio.volume);
+                break;
+            case 'r': case 'R': repeatBtn.click(); break;
+            case 's': case 'S': shuffleBtn.click(); break;
+            case 'b': case 'B': boostChip.click(); break;
+            case 'c': case 'C': cameraToggleChip.click(); break;
+            case 'p': case 'P': powerSaveChip.click(); break;
+            case 't': case 'T': palaceToggleChip.click(); break;
+            case 'h': case 'H': advancedToggleChip.click(); break;
+            case 'w': case 'W': if (stereoWidenerChip) stereoWidenerChip.click(); break;
+            case 'l': case 'L': if (balanceChip) balanceChip.click(); break;
+            case 'd': case 'D': if (haasChip) haasChip.click(); break;
+            case 'e': case 'E': engine.cycleLimiterMode(); updateLimiterModeUI(); break;
+        }
+    });
+
+    // ============ (23) Drag & Drop ============
+    let dragCounter = 0;
+    document.addEventListener('dragenter', e => {
+        e.preventDefault();
+        dragCounter++;
+        document.body.classList.add('drag-over');
+        dropOverlay.classList.add('show');
+    });
+    document.addEventListener('dragleave', () => {
+        dragCounter = Math.max(0, dragCounter - 1);
+        if (dragCounter === 0) {
+            document.body.classList.remove('drag-over');
+            dropOverlay.classList.remove('show');
+        }
+    });
+    document.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); });
+    document.addEventListener('drop', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragCounter = 0;
+        document.body.classList.remove('drag-over');
+        dropOverlay.classList.remove('show');
+
+        const files = Array.from(e.dataTransfer.files);
+        if (!files.length) return;
+
+        const audioFiles = [];
+        let lyricsFile = null;
+        const audioExts = ['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a', 'opus'];
+        const lyricsExts = ['srt', 'lrc', 'txt'];
+
+        for (const file of files) {
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (audioExts.includes(ext)) audioFiles.push(file);
+            else if (lyricsExts.includes(ext) && !lyricsFile) lyricsFile = file;
+        }
+        if (audioFiles.length) addSongs(audioFiles);
+        if (lyricsFile) {
+            const reader = new FileReader();
+            reader.onload = ev => processLyricsFile(ev.target.result, lyricsFile.name);
+            reader.readAsText(lyricsFile, 'UTF-8');
+        }
+    });
+
+    // ============ (24) beforeunload ============
+    window.addEventListener('beforeunload', () => {
+        try {
+            allObjectURLs.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
+            allObjectURLs = [];
+        } catch (_) {}
+    });
+
+    // ============ (25) النجوم ============
+    function createStars() {
+        const container = $('starsBackground');
+        if (!container) return;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = (Math.random() * 3 + 1) + 'px';
+            star.style.width = size;
+            star.style.height = size;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = (Math.random() * 4) + 's';
+            frag.appendChild(star);
+        }
+        container.appendChild(frag);
+    }
+
+    // ============ (26) حلقات الرسم البصري ============
     function startSpectrumLoop() {
         if (!spectrumCanvas || spectrumAnimId) return;
         function loop() {
@@ -1849,7 +1996,7 @@
         if (visualizerAnimId) { cancelAnimationFrame(visualizerAnimId); visualizerAnimId = null; }
     }
 
-    // ============ (22) التهيئة ============
+    // ============ (27) التهيئة ============
     function init() {
         switchUIMode();
         enableSlow3D(false);
