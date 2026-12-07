@@ -209,33 +209,75 @@ body {
     inset: 0;
     z-index: 1;
     pointer-events: none;
+    overflow: hidden;
 }
 
+/* البقع البيضاء (الإضاءة) */
 .light-spot {
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(232, 232, 242, 0.08) 0%, transparent 70%);
-    filter: blur(60px);
-    animation: pulseLight 10s infinite alternate;
+    background: radial-gradient(circle, rgba(232, 232, 242, 0.25) 0%, rgba(232, 232, 242, 0.05) 40%, transparent 70%);
+    filter: blur(50px);
+    animation: pulseLight 8s infinite alternate ease-in-out;
+    will-change: transform, opacity;
 }
 
-.light-spot:nth-child(1) { width: 350px; height: 350px; top: 5%; left: 10%; }
+/* البقعة 1 - فوق يسار (أكبر وأقوى) */
+.light-spot:nth-child(1) { 
+    width: 450px; 
+    height: 450px; 
+    top: -5%; 
+    left: -5%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, rgba(232, 232, 242, 0.1) 40%, transparent 70%);
+}
+
+/* البقعة 2 - تحت يمين */
 .light-spot:nth-child(2) {
-    width: 500px; height: 500px; bottom: 5%; right: 5%;
-    background: radial-gradient(circle, rgba(160, 160, 200, 0.06) 0%, transparent 70%);
-    animation-delay: 3s;
+    width: 600px; 
+    height: 600px; 
+    bottom: -10%; 
+    right: -10%;
+    background: radial-gradient(circle, rgba(200, 200, 240, 0.2) 0%, rgba(160, 160, 200, 0.08) 40%, transparent 70%);
+    animation-delay: 2s;
+    animation-duration: 10s;
 }
+
+/* البقعة 3 - وسط يمين */
 .light-spot:nth-child(3) {
-    width: 300px; height: 300px; top: 50%; left: 70%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
-    animation-delay: 5s;
+    width: 400px; 
+    height: 400px; 
+    top: 40%; 
+    right: 10%;
+    background: radial-gradient(circle, rgba(232, 232, 242, 0.18) 0%, transparent 70%);
+    animation-delay: 4s;
+    animation-duration: 12s;
 }
 
+/* البقعة 4 - جديدة (تحت يسار) */
+.light-spot:nth-child(4) {
+    width: 350px; 
+    height: 350px; 
+    bottom: 10%; 
+    left: 15%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+    animation-delay: 6s;
+    animation-duration: 9s;
+}
+
+/* حركة الإضاءة (بتتنفس وتتحرك) */
 @keyframes pulseLight {
-    0%   { opacity: 0.3; transform: scale(1); }
-    100% { opacity: 0.7; transform: scale(1.1); }
+    0% { 
+        opacity: 0.4; 
+        transform: scale(1) translate(0, 0); 
+    }
+    50% {
+        opacity: 0.8;
+    }
+    100% { 
+        opacity: 0.5; 
+        transform: scale(1.15) translate(20px, -20px); 
+    }
 }
-
 /* ============================================================
    7) الشريط العلوي والأزرار (Top Bar & Chips)
    ============================================================ */
