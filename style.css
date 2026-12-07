@@ -1465,3 +1465,117 @@ html[lang="en"] .info-section-title { font-size: 28px !important; } /* 18 + 10 *
     margin-left: -15px;
     margin-right: -15px;
 }
+/* ============================================================
+   A-B Loop Controls
+   ============================================================ */
+.ab-loop-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 30px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.ab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-strong);
+    color: var(--silver-main);
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    transition: all 0.3s;
+    font-family: inherit;
+}
+
+.ab-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.ab-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--silver-light);
+    transform: translateY(-2px);
+}
+
+/* زر A و B لما يتفعّلوا */
+.ab-btn.active {
+    background: var(--silver-main);
+    color: var(--bg-dark);
+    border-color: var(--silver-main);
+    box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.ab-btn.active svg {
+    color: var(--bg-dark);
+}
+
+/* زر الإلغاء */
+.ab-btn.ab-clear {
+    color: var(--danger);
+    border-color: rgba(255, 80, 80, 0.4);
+}
+
+.ab-btn.ab-clear svg {
+    color: var(--danger);
+}
+
+.ab-btn.ab-clear:hover {
+    background: rgba(255, 80, 80, 0.2);
+    border-color: var(--danger);
+}
+
+/* نص الحالة */
+.ab-status {
+    font-size: 11px;
+    color: var(--silver-dark);
+    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 6px 12px;
+    border-radius: 12px;
+}
+
+/* على الموبايل */
+@media (max-width: 768px) {
+    .ab-loop-controls {
+        padding: 0 15px;
+        gap: 6px;
+    }
+    .ab-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+    .ab-status {
+        width: 100%;
+        margin-right: 0;
+        margin-top: 8px;
+        text-align: center;
+    }
+}
+/* تصغير الخط الإنجليزي على الموبايل عشان ميبوظش التصميم */
+@media (max-width: 768px) {
+    html[lang="en"] .player-header h1 { font-size: 24px !important; }
+    html[lang="en"] .song-title { font-size: 22px !important; }
+    html[lang="en"] .dynamic-word { font-size: 32px !important; }
+    html[lang="en"] .stage-word.current { font-size: 34px !important; }
+    html[lang="en"] .file-label, 
+    html[lang="en"] .image-label { font-size: 15px !important; }
+    html[lang="en"] .playlist-item { font-size: 15px !important; }
+    html[lang="en"] .srt-clear-btn, 
+    html[lang="en"] .toggle-mode-btn { font-size: 13px !important; }
+    html[lang="en"] .advanced-controls h3 { font-size: 20px !important; }
+    html[lang="en"] .palace-effect-controls h4,
+    html[lang="en"] .stereo-widener-controls h4,
+    html[lang="en"] .balance-controls h4,
+    html[lang="en"] .haas-controls h4,
+    html[lang="en"] .audio-enhancement-controls h4 { font-size: 16px !important; }
+    html[lang="en"] .preset-btn, 
+    html[lang="en"] .palace-btn { font-size: 13px !important; }
+}
