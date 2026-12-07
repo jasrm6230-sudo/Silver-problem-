@@ -1835,6 +1835,86 @@
         drawEqCanvas();
         scheduleSave();
     };
+    // ============ (21.5) A-B Loop Feature ============
+    const abState = {
+        pointA: null,
+        pointB: null
+    };
+
+    const setABtn = $('setABtn');
+    const setBBtn = $('setBBtn');
+    const clearABBtn = $('clearABBtn');
+    const abStatus = $('abStatus');
+
+    function updateABStatus() {
+        if (!abStatus) return;
+
+        if (abState.pointA !== null && abState.pointB !== null) {
+            abStatus.textContent = 'مفعل: ' + formatTime(abState.pointA) + ' ← ' + formatTime(abState.pointB);
+            abStatus.style.color = '#8EE68E';
+        } else if (abState.pointA !== null) {
+            abStatus.textContent = 'A: ' + formatTime(abState.pointA) + ' (حدد B)';
+            abStatus.style.color = '#E6D06A';
+        } else if (abState.pointB !== null) {
+            abStatus.textContent = 'B: ' + formatTime(abState.pointB) + ' (حدد A)';
+            abStatus.style.color = '#E6D06A';
+        } else {
+            abStatus.textContent = 'غير مفعّل';
+            abStatus.style.color = '';
+        }
+
+        if (setABtn) setABtn.classList.toggle('active', abState.pointA !== null);
+        if (setBBtn) setBBtn.classList.toggle('active', abState.pointB !== null);
+    }
+
+        if (setABtn) {
+        setABtn.addEventListener('click', () => {
+            if (!audio.src) { showToast(t('no_songs') || 'أضف أغنية أولاً'); return; } // استخدمنا الترجمة
+            abState.pointA = audio.currentTime;
+            if (abState.pointB !== null && abState.pointA >= abState.pointB) {
+                abState.pointB = null;
+            }
+            updateABStatus();
+            showToast('تم تعيين النقطة A عند ' + formatTime(abState.pointA));
+        });
+    }
+
+    if (setBBtn) {
+        setBBtn.addEventListener('click', () => {
+            if (!audio.src) { showToast(t('no_songs') || 'أضف أغنية أولاً'); return; }
+            abState.pointB = audio.currentTime;
+            if (abState.pointA !== null && abState.pointB <= abState.pointA) {
+                abState.pointA = null;
+            }
+            updateABStatus();
+            showToast('تم تعيين النقطة B عند ' + formatTime(abState.pointB));
+        });
+    }
+
+    if (clearABBtn) {
+        clearABBtn.addEventListener('click', () => {
+            abState.pointA = null;
+            abState.pointB = null;
+            updateABStatus();
+            showToast(t('clear_lyrics') ? 'تم إلغاء التكرار' : 'Cancelled'); // ممكن تضيف مفتاح جديد في translations.js
+        });
+    }
+
+    // التحقق من الوصول لنقطة B أثناء التشغيل
+    audio.addEventListener('timeupdate', () => {
+        if (abState.pointA !== null && abState.pointB !== null && !audio.paused) {
+            if (audio.currentTime >= abState.pointB) {
+                audio.currentTime = abState.pointA;
+            }
+        }
+    });
+
+    // إلغاء النقاط عند تغيير الأغنية
+    audio.addEventListener('emptied', () => {
+        abState.pointA = null;
+        abState.pointB = null;
+        updateABStatus();
+    });
 
     // ============ (22) اختصارات ============
     document.addEventListener('keydown', e => {
